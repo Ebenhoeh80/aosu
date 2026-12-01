@@ -1,77 +1,77 @@
-# aosu-desktop (Arbeitstitel)
+# aosu-desktop (working title)
 
-**Sprache:** [Deutsch](README.md) · [English](README.en.md)
+**Language:** [English](README.md) · [Deutsch](README.de.md)
 
-[![Auf GitHub sponsern](https://img.shields.io/badge/%E2%9D%A4%20Auf%20GitHub%20sponsern-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Ebenhoeh80)
+[![Sponsor on GitHub](https://img.shields.io/badge/%E2%9D%A4%20Sponsor%20on%20GitHub-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Ebenhoeh80)
 
-Unabhängiges Open-Source-Projekt (MIT-Lizenz) für einen Linux- und Windows-Desktop-Client für Tuya-basierte Kamera-Ökosysteme. Aosu ist das erste unterstützte Ökosystem, nicht das einzig mögliche. Nicht mit Aosu/Glazero verbunden. Es werden weder Quellcode, Grafiken noch Marken der Original-App verwendet.
+Independent open-source project (MIT licence) for a Linux and Windows desktop client for Tuya-based camera ecosystems. Aosu is the first supported ecosystem, not the only possible one. Not affiliated with Aosu/Glazero. No source code, graphics or trademarks of the original app are used.
 
-## Status: vollständige Produktoberfläche, echte Datenpfade für Inventar und Ereignisse; Medien nur mit autorisiertem Adapter
+## Status: complete product UI, real data paths for inventory and events; media only with an authorised adapter
 
-**Release v0.1.0 (29.11.2026):** Erstes Release, Manifest-Versionen konsistent. Details in [RELEASE_NOTES.md](RELEASE_NOTES.md) und [CHANGELOG.md](CHANGELOG.md), auf Englisch in [RELEASE_NOTES.en.md](RELEASE_NOTES.en.md) und [CHANGELOG.en.md](CHANGELOG.en.md).
+**Release v0.1.0 (29 November 2026):** first release, consistent manifest versions. Details in [RELEASE_NOTES.md](RELEASE_NOTES.md) and [CHANGELOG.md](CHANGELOG.md); German versions in [RELEASE_NOTES.de.md](RELEASE_NOTES.de.md) and [CHANGELOG.de.md](CHANGELOG.de.md).
 
-Die Anwendung ist **vollständig nutzbar ohne jede echte Kamera, ohne Cloud-Konto und ohne gelösten `local_key`** — das ist Absicht: Gerätebestand, Ereignisverlauf, Benachrichtigungs-Center, Diagnose-Center und Einstellungen funktionieren vollständig gegen simulierte Geräte. Zusätzlich gibt es echte read-only Pfade: Cloud-Inventar/Firmware und der Cloud-Ereignis-Feed (`/v1/event/getImageList`; `errno=0` live geprüft, auf dem Testkonto aktuell keine Zeilen) sowie `push-log`. Livebild, Gegensprechen, Aufnahmen, PTZ und Befehle sind in der UI bedienbar, wirken aber nur mit einem lizenzierten, verifizierten Transport. Der offizielle Tuya-Adapter ist implementiert und unit-getestet, aber noch **nicht live verifiziert**. Warum echte Authentifizierung lange ausstand: `docs/adr-0001-client-strategy.md`, `docs/adr-0002-path-reassessment.md`.
+The application is **fully usable without any real camera, without a cloud account and without a resolved `local_key`** — that is intentional: device inventory, event history, notification centre, diagnostics centre and settings all work against simulated devices. In addition, there are real read-only paths: cloud inventory/firmware and the cloud event feed (`/v1/event/getImageList`; `errno=0` verified live, currently no rows on the test account), as well as `push-log`. Live view, two-way talk, recordings, PTZ and commands are operable in the UI but only take effect with a licensed, verified transport. The official Tuya adapter is implemented and unit-tested, but still **not verified live**. Why real authentication took so long: `docs/adr-0001-client-strategy.md`, `docs/adr-0002-path-reassessment.md`.
 
-### Was ein neuer Nutzer tun kann (ohne Hardware)
+### What a new user can do (without hardware)
 
-1. App starten → Einführung erklärt, was echt und was simuliert ist.
-2. **Gerätebestand** durchsuchen, filtern (Hersteller/Status), sortieren, gruppiert nach Hersteller — inklusive eines zweiten, bewusst fiktiven Herstellers („Kestrel Labs") zur Architekturprüfung.
-3. In ein Gerät **hineinklicken**: Übersicht, **Medien & Steuerung**, Diagnose, Transport, Ereignisse, Benachrichtigungen, Metadaten. Der Medien-Tab zeigt ausschließlich echte Antworten des aktiven Transports; nicht unterstützte Funktionen erscheinen als Fehler, nie als erfundener Stream oder Befehl.
-4. **Ereignisverlauf** mit Zeitachse, Schweregrad-Filter, Suche.
-5. **Benachrichtigungs-Center**: als gelesen markieren, nach Schweregrad filtern.
-6. **Diagnose-Center**: Fähigkeits-Report, Netzwerk-Port-Scan, Export als JSON.
-7. **Einstellungen**: zwischen den registrierten Transporten wechseln (`mock`, `kestrel-mock`, `local`, `cloud`, `push-log`, `tuya-cloud`). `push-log` liest echte Push-Aufzeichnungen aus einer JSONL-Datei und liefert daraus Ereignisse, Geräteaktivität, Analytics und Export. Für `cloud` und `tuya-cloud` bleiben Passwort bzw. Tuya-Client-Secret ausschließlich in dieser Sitzung im RAM.
+1. Start the app → the introduction explains what is real and what is simulated.
+2. Browse the **device inventory**, filter (manufacturer/status), sort, grouped by manufacturer — including a second, deliberately fictional manufacturer ("Kestrel Labs") to check the architecture.
+3. **Click into a device**: overview, **Media & Control**, diagnostics, transport, events, notifications, metadata. The media tab shows only real responses from the active transport; unsupported features appear as errors, never as an invented stream or command.
+4. **Event history** with timeline, severity filter and search.
+5. **Notification centre**: mark as read, filter by severity.
+6. **Diagnostics centre**: capability report, network port scan, export as JSON.
+7. **Settings**: switch between the registered transports (`mock`, `kestrel-mock`, `local`, `cloud`, `push-log`, `tuya-cloud`). `push-log` reads real push recordings from a JSONL file and derives events, device activity, analytics and exports from them. For `cloud` and `tuya-cloud`, the password and the Tuya client secret respectively remain in RAM for this session only.
 
-## Was heute funktioniert
+## What works today
 
-| Teil | Pfad | Stand (geprüft 2026-11-26) |
+| Area | Path | Status (checked 2026-11-26) |
 |---|---|---|
-| Rust-Kern (`Transport`-Trait, Capability-Modell, Diagnose, Registry, Event-Store) | `crates/aosu-core` | 89/89 Tests grün, 5 live-Probes bewusst ignoriert (1 E2E mit echter Aufzeichnung) |
-| Echter Cloud-Login, Geräteliste, Firmware-Abfrage und Ereignis-Feed | `crates/aosu-core/src/transports/cloud` | live verifiziert: HTTP 200, `errno=0`, 5 Geräte, 5 Firmware-Versionen; `/v1/event/getImageList` antwortet `errno=0` mit beobachteten Feldern (Testkonto: 0 Zeilen). Credentials nur im RAM, Bild-URLs/IDs werden verworfen |
-| Offizieller Tuya-Cloud-Adapter (eigenes IoT-Projekt, „Link App Account") | `crates/aosu-core/src/transports/tuya_cloud.rs` | kompiliert und unit-getestet; Live, Talk, DP-Befehle, PTZ-Payloads und Cloud-Playback sind verdrahtet, aber **nicht live verifiziert**. Keine APK-Secrets; Konfiguration/Token/Stream-URLs nur prozesslokal |
-| Wiederverwendbares Tuya-LAN-Protokoll | `crates/tuya-lan-protocol` | 5/5 Tests grün, markenunabhängig |
-| Desktop-App (Tauri + React), volle Produktoberfläche inkl. Medien-Tab | `app/` | 58/58 Vitest, 7/7 Playwright; Offline-Fallback kennt alle 6 Registry-Transporte; DTOs ohne Mock-Fallback für Live/Talk/Aufnahmen/Befehle |
-| Home-Assistant-Integration (Modell + Notification-Bridge) | `homeassistant/custom_components/aosu` | 12/12 Tests grün |
-| Push-Brücke, Event-Pipeline und Store | `tools/notification_bridge.py`, `tools/event_pipeline.py`, `tools/event_store.py` | 44/44 Tests grün (14 Brücke, 16 Pipeline, 10 Store, 4 LAN-Probe) |
-| Passive LAN-Diagnose | `tools/lan_probe.py` | über die UI erreichbar |
+| Rust core (`Transport` trait, capability model, diagnostics, registry, event store) | `crates/aosu-core` | 89/89 tests green, 5 live probes deliberately ignored (1 E2E with a real recording) |
+| Real cloud login, device list, firmware query and event feed | `crates/aosu-core/src/transports/cloud` | verified live: HTTP 200, `errno=0`, 5 devices, 5 firmware versions; `/v1/event/getImageList` responds with `errno=0` and observed fields (test account: 0 rows). Credentials in RAM only, image URLs/IDs discarded |
+| Official Tuya cloud adapter (own IoT project, "Link App Account") | `crates/aosu-core/src/transports/tuya_cloud.rs` | compiles and unit-tested; live, talk, DP commands, PTZ payloads and cloud playback are wired up but **not verified live**. No APK secrets; configuration/token/stream URLs process-local only |
+| Reusable Tuya LAN protocol | `crates/tuya-lan-protocol` | 5/5 tests green, brand-independent |
+| Desktop app (Tauri + React), complete product UI including the media tab | `app/` | 58/58 Vitest, 7/7 Playwright; offline fallback knows all 6 registry transports; DTOs without mock fallback for live/talk/recordings/commands |
+| Home Assistant integration (model + notification bridge) | `homeassistant/custom_components/aosu` | 12/12 tests green |
+| Push bridge, event pipeline and store | `tools/notification_bridge.py`, `tools/event_pipeline.py`, `tools/event_store.py` | 44/44 tests green (14 bridge, 16 pipeline, 10 store, 4 LAN probe) |
+| Passive LAN diagnostics | `tools/lan_probe.py` | accessible via the UI |
 
-Siehe jeweiliges `README.md` in `app/` und `homeassistant/` für Entwicklungsbefehle, `docs/ROADMAP.md` für den Fortschritt, `docs/ecosystem-integration.md` für die Plattform-Architektur.
+See the respective `README.md` in `app/` and `homeassistant/` for development commands, `docs/ROADMAP.md` for progress and `docs/ecosystem-integration.md` for the platform architecture.
 
-## Mitmachen: LAN-Prüfung der eigenen Basisstation
+## Contributing: check your own base station over LAN
 
-Wenn Sie eine H1L im eigenen Netz haben, hilft ein passiver Test (nur Mitlesen und Port-Check, keine Anmeldung, keine Cloud):
+If you have an H1L on your own network, a passive test helps (read-only and port check, no login, no cloud):
 
 ```
 python tools/lan_probe.py --listen 120
-python tools/lan_probe.py --host <IP der H1L>
+python tools/lan_probe.py --host <IP of the H1L>
 ```
 
-Ergebnisse bitte ohne Seriennummern, MAC-Adressen und Konto-Daten als Issue posten.
+Please post results as an issue without serial numbers, MAC addresses or account data.
 
-## Grenzen
+## Limits
 
-Keine Extraktion von OEM-App-Schlüsseln, kein Umgehen von Schutzmaßnahmen, kein Zugriff auf fremde Konten oder Geräte. Der Tuya-Adapter nutzt ausschließlich ein eigenes IoT-Projekt und die dokumentierte OAuth-Verknüpfung „Link App Account"; `client_secret`, Token, Stream-URLs und Sitzungsdaten bleiben im RAM und werden nie geloggt oder gespeichert. Live-Medien bleiben gesperrt, solange kein belegter, lizenzrechtlich nutzbarer Pfad existiert: Gegensprechen braucht lokales go2rtc, Cloud-Aufnahmen eine öffentlich erreichbare HTTPS-Callback-URL, PTZ einen erfolgreichen STOP-Test. Siehe [SECURITY.md](SECURITY.md).
+No extraction of OEM app keys, no bypassing of protection mechanisms, no access to other people's accounts or devices. The Tuya adapter uses only an own IoT project and the documented OAuth link "Link App Account"; `client_secret`, tokens, stream URLs and session data stay in RAM and are never logged or stored. Live media remain locked as long as no proven, license-compliant path exists: two-way talk needs local go2rtc, cloud recordings a publicly reachable HTTPS callback URL, PTZ a successful STOP test. See [SECURITY.md](SECURITY.md).
 
 ## ❤️ Support this project
 
 <div align="center">
 
-**Ich entwickle und pflege dieses Projekt in meiner Freizeit und trage die laufenden Kosten selbst – meine Zeit, Strom, Werkzeuge und IT-Ausstattung.**
+**I develop and maintain this project in my spare time and pay the running costs myself — my time, electricity, tools and IT equipment.**
 
-Sponsoring ist freiwillig und begründet keinen Anspruch auf Support, Funktionen oder Antwortzeiten. Jeder Beitrag, egal wie klein, hilft. Vielen Dank! 🙏
+Sponsoring is voluntary and does not entitle anyone to support, features or response times. Every contribution, however small, helps. Thank you! 🙏
 
 <a href="https://github.com/sponsors/Ebenhoeh80">
-  <img src="https://img.shields.io/badge/%E2%9D%A4%20Auf%20GitHub%20sponsern-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="GitHub Sponsors" height="42">
+  <img src="https://img.shields.io/badge/%E2%9D%A4%20Sponsor%20on%20GitHub-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="GitHub Sponsors" height="42">
 </a>
 <a href="https://www.paypal.com/pool/9p84qTHCFr?sr=wccr">
-  <img src="https://img.shields.io/badge/%E2%9D%A4%20Spenden%20via%20PayPal-PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white" alt="Spenden via PayPal" height="42">
+  <img src="https://img.shields.io/badge/%E2%9D%A4%20Donate%20via%20PayPal-PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white" alt="Donate via PayPal" height="42">
 </a>
 <a href="https://buymeacoffee.com/daneben">
-  <img src="https://img.shields.io/badge/%E2%98%95%20Spendier%20mir%20einen%20Kaffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee" height="42">
+  <img src="https://img.shields.io/badge/%E2%98%95%20Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee" height="42">
 </a>
 
 </div>
 
-## Lizenz
+## License
 
-MIT, siehe [LICENSE](LICENSE). Alle eigenen Erkenntnisse, Dokumente und Skripte dieses Projekts stehen unter dieser Lizenz. Fremdprojekte (z. B. `smart-aosu-cloud`, PolyForm Strict) werden nur verlinkt und bewertet, ihr Code wird nicht übernommen.
+MIT, see [LICENSE](LICENSE). All own findings, documents and scripts in this project are covered by this licence. Third-party projects (e.g. `smart-aosu-cloud`, PolyForm Strict) are only linked and evaluated; their code is not adopted.
