@@ -1,6 +1,6 @@
 # aosu-desktop – Release notes
 
-Deutsche Fassung: [RELEASE_NOTES.md](RELEASE_NOTES.md).
+[English](RELEASE_NOTES.md) · [Deutsch](RELEASE_NOTES.de.md)
 
 ## v0.1.0 – 2026-11-29
 

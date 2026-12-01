@@ -1,6 +1,6 @@
 # Changelog
 
-Deutsche Fassung: [CHANGELOG.md](CHANGELOG.md).
+[English](CHANGELOG.md) · [Deutsch](CHANGELOG.de.md)
 
 ## [Unreleased]
 
