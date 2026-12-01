@@ -1,6 +1,6 @@
 # aosu-desktop (working title)
 
-**Language:** [Deutsch](README.md) · [English](README.en.md)
+**Language:** [Deutsch](README.de.md) · [English](README.md)
 
 [![Sponsor on GitHub](https://img.shields.io/badge/%E2%9D%A4%20Sponsor%20on%20GitHub-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Ebenhoeh80)
 
