@@ -15,7 +15,7 @@ use crate::device::{
     Recording, RecordingSource, TimeRange, Timestamp,
 };
 use crate::transport::{Result, Transport, TransportError};
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::sync::atomic::{AtomicBool, Ordering};
