@@ -1,6 +1,25 @@
 # aosu-desktop – Release notes
 
-Deutsche Fassung: [RELEASE_NOTES.md](RELEASE_NOTES.md).
+[English](RELEASE_NOTES.md) · [Deutsch](RELEASE_NOTES.de.md)
+
+## v0.1.1 – 2026-12-02
+
+**Maintenance release.** No functional changes; this release ships the current dependency and toolchain state.
+
+### Changed
+
+- RustCrypto stack upgraded to `md-5` 0.11, `sha2` 0.11, `hmac` 0.13, `aes` 0.9 and `cbc` 0.2.
+- Frontend tests use `jsdom` 31 and Node 24.
+- Redundant `.en.md` duplicates removed; English documentation remains in `README.md`, `CHANGELOG.md` and `RELEASE_NOTES.md`, with German `.de.md` counterparts.
+
+### Verification
+
+- Rust: 95 unit tests and 1 real-data test passed; `cargo fmt` and `cargo clippy -D warnings` clean.
+- Frontend: `npm ci`, `tsc --noEmit` and 58 Vitest tests passed.
+
+### Installation
+
+Same as v0.1.0: use the source or a build from this tag. For the desktop app, run `cargo build --workspace` and `npm run build` in `app/`. For Home Assistant, include `homeassistant/custom_components/aosu` as a custom integration (mock backend).
 
 ## v0.1.0 – 2026-11-29
 
@@ -22,7 +41,3 @@ Deutsche Fassung: [RELEASE_NOTES.md](RELEASE_NOTES.md).
 ### Installation
 
 Use the source or a build from this tag; `docs/ROADMAP.md` describes the next steps. For the desktop app: `cargo build --workspace` and `npm run build` in the `app/` directory. For Home Assistant, include `homeassistant/custom_components/aosu` as a custom integration (mock backend).
-
-### Deutsche Fassung
-
-Erstes Release, Version `0.1.0` in allen Manifesten. Die UI ist ohne echte Hardware oder Cloud-Zugangsdaten vollständig nutzbar. Verifiziert: Aosu-Cloud-Login, Geräteliste (5 Geräte), Firmware-Abfrage, Ereignis-Endpunkt (`errno=0`, `count=0` auf dem Testkonto) und lokales `push-log`. Nicht live verifiziert: der offizielle Tuya-Cloud-Adapter, Livebild, Gegensprechen, Aufnahmen, PTZ und Befehle – sie bleiben gesperrt, bis ein autorisierter Adapter und ein STOP-Test vorliegen. Keine erfundenen Medien oder Befehlserfolge. CI-Lauf `46163782592` bei `4549f22` grün.
