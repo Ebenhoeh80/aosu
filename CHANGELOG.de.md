@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-02
+
+### Geändert
+
+- RustCrypto-Stack auf `md-5` 0.11, `sha2` 0.11, `hmac` 0.13, `aes` 0.9 und `cbc` 0.2 aktualisiert; die MD5-Hex-Ausgabe und der AES-CBC-Code nutzen jetzt die APIs aus digest 0.11 und cipher 0.5.
+- Frontend-Testumgebung auf `jsdom` 31 und Node 24 aktualisiert, wie von jsdom 31 vorausgesetzt.
+- Redundante Duplikate `README.en.md`, `CHANGELOG.en.md` und `RELEASE_NOTES.en.md` entfernt. `README.md`, `CHANGELOG.md` und `RELEASE_NOTES.md` sind die kanonischen englischen Dateien; die deutschen Gegenstücke bleiben `.de.md`.
+
+### Prüfung
+
+- Rust: `cargo test -p aosu-core -p tuya-lan-protocol --all-features` (95 Unit-Tests und 1 Real-Daten-Test), `cargo fmt --all -- --check`, `cargo clippy -p aosu-core -p tuya-lan-protocol -- -D warnings`.
+- Frontend: `npm ci`, `npx tsc --noEmit` und `npm test` (13 Dateien, 58 Tests).
+
 ## [0.1.0] - 2026-11-29
 
 ### Hinzugefügt
@@ -31,7 +44,3 @@
 - Der Ereignis-Endpunkt antwortet live `errno=0`, auf dem Testkonto aber `count=0`.
 - Keine OEM-Secrets, keine APK-Schlüssel und keine Zugangsdaten im Repository.
 - Prüfstand: CI-Lauf `46163782592` für Commit `4549f22` grün (Rust, Frontend, Python, HA-Lint und CodeQL).
-
-### English
-
-See the complete English entry in [CHANGELOG.en.md](CHANGELOG.en.md); both files describe the same release.

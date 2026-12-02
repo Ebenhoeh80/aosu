@@ -1,7 +1,7 @@
 {
   "domain": "aosu",
   "name": "Aosu (unoffiziell)",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "documentation": "https://github.com/Ebenhoeh80/aosu/blob/main/homeassistant/README.md",
   "issue_tracker": "https://github.com/Ebenhoeh80/aosu/issues",
   "codeowners": ["@Ebenhoeh80"],

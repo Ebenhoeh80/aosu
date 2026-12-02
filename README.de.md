@@ -12,7 +12,7 @@ Unabhängiges Open-Source-Projekt (MIT-Lizenz) für einen Linux- und Windows-Des
 
 ## Status: vollständige Produktoberfläche, echte Datenpfade für Inventar und Ereignisse; Medien nur mit autorisiertem Adapter
 
-**Release v0.1.0 (29.11.2026):** Erstes Release, Manifest-Versionen konsistent. Details in [RELEASE_NOTES.md](RELEASE_NOTES.md) und [CHANGELOG.md](CHANGELOG.md), auf Englisch in [RELEASE_NOTES.md](RELEASE_NOTES.md) und [CHANGELOG.md](CHANGELOG.md).
+**Release v0.1.1 (02.12.2026):** Wartungsrelease mit aktualisierten Abhängigkeiten; keine funktionalen Änderungen. Details in [RELEASE_NOTES.de.md](RELEASE_NOTES.de.md) und [CHANGELOG.de.md](CHANGELOG.de.md), auf Englisch in [RELEASE_NOTES.md](RELEASE_NOTES.md) und [CHANGELOG.md](CHANGELOG.md).
 
 Die Anwendung ist **vollständig nutzbar ohne jede echte Kamera, ohne Cloud-Konto und ohne gelösten `local_key`** — das ist Absicht: Gerätebestand, Ereignisverlauf, Benachrichtigungs-Center, Diagnose-Center und Einstellungen funktionieren vollständig gegen simulierte Geräte. Zusätzlich gibt es echte read-only Pfade: Cloud-Inventar/Firmware und der Cloud-Ereignis-Feed (`/v1/event/getImageList`; `errno=0` live geprüft, auf dem Testkonto aktuell keine Zeilen) sowie `push-log`. Livebild, Gegensprechen, Aufnahmen, PTZ und Befehle sind in der UI bedienbar, wirken aber nur mit einem lizenzierten, verifizierten Transport. Der offizielle Tuya-Adapter ist implementiert und unit-getestet, aber noch **nicht live verifiziert**. Warum echte Authentifizierung lange ausstand: `docs/adr-0001-client-strategy.md`, `docs/adr-0002-path-reassessment.md`.
 

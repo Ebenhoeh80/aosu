@@ -12,7 +12,7 @@ Independent open-source project (MIT licence) for a Linux and Windows desktop cl
 
 ## Status: complete product UI, real data paths for inventory and events; media only with an authorised adapter
 
-**Release v0.1.0 (29 November 2026):** first release, consistent manifest versions. Details in [RELEASE_NOTES.md](RELEASE_NOTES.md) and [CHANGELOG.md](CHANGELOG.md); German versions in [RELEASE_NOTES.de.md](RELEASE_NOTES.de.md) and [CHANGELOG.de.md](CHANGELOG.de.md).
+**Release v0.1.1 (2 December 2026):** maintenance release with updated dependencies; no functional changes. Details in [RELEASE_NOTES.md](RELEASE_NOTES.md) and [CHANGELOG.md](CHANGELOG.md); German versions in [RELEASE_NOTES.de.md](RELEASE_NOTES.de.md) and [CHANGELOG.de.md](CHANGELOG.de.md).
 
 The application is **fully usable without any real camera, without a cloud account and without a resolved `local_key`** — that is intentional: device inventory, event history, notification centre, diagnostics centre and settings all work against simulated devices. In addition, there are real read-only paths: cloud inventory/firmware and the cloud event feed (`/v1/event/getImageList`; `errno=0` verified live, currently no rows on the test account), as well as `push-log`. Live view, two-way talk, recordings, PTZ and commands are operable in the UI but only take effect with a licensed, verified transport. The official Tuya adapter is implemented and unit-tested, but still **not verified live**. Why real authentication took so long: `docs/adr-0001-client-strategy.md`, `docs/adr-0002-path-reassessment.md`.
 

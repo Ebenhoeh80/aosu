@@ -60,7 +60,7 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
 name = "aosu-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "aes",
  "base64 0.22.1",
@@ -83,7 +83,7 @@ dependencies = [
 
 [[package]]
 name = "aosu-desktop"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "aosu-core",
  "serde",
@@ -4462,7 +4462,7 @@ checksum = "e421abadd41a4225275504ea4d6566923418b7f05506fbc9c0fe86ba7396114b"
 
 [[package]]
 name = "tuya-lan-protocol"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "crc32fast",
  "proptest",

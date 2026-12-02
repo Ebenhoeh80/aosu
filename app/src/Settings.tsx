@@ -101,7 +101,7 @@ export function Settings({ onTransportChanged }: { onTransportChanged?: () => vo
       <section>
         <h2 className="font-semibold mb-1">Anwendung</h2>
         <p className="text-gray-600">
-          Version 0.1.0 (Entwicklungsstand). Siehe{" "}
+          Version 0.1.1 (Entwicklungsstand). Siehe{" "}
           <code>docs/ROADMAP.md</code> im Projekt für den aktuellen Fortschritt.
         </p>
       </section>
