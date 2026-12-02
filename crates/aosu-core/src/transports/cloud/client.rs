@@ -9,7 +9,7 @@ use crate::transport::{Result, TransportError};
 use aes::Aes128;
 use base64::engine::general_purpose::STANDARD as B64;
 use base64::Engine;
-use cbc::cipher::{block_padding::Pkcs7, BlockEncryptMut, KeyIvInit};
+use cbc::cipher::{block_padding::Pkcs7, BlockModeEncrypt, KeyIvInit};
 use chrono::NaiveDateTime;
 use md5::{Digest, Md5};
 use serde::Deserialize;
@@ -362,7 +362,7 @@ impl AosuCloudClient {
         let mut hasher = Md5::new();
         hasher.update(format!("uuid:{request_id}:t:{milliseconds}:").as_bytes());
         hasher.update(&self.sign_suffix);
-        format!("{:x}", hasher.finalize())
+        hex::encode(hasher.finalize())
     }
 
     fn encrypt_password(&self, plain: &[u8]) -> Result<String> {
@@ -371,7 +371,7 @@ impl AosuCloudClient {
         // shape is intentional, not a locally chosen constant.
         let cipher =
             cbc::Encryptor::<Aes128>::new((&self.material).into(), (&self.material).into());
-        let ct = cipher.encrypt_padded_vec_mut::<Pkcs7>(plain);
+        let ct = cipher.encrypt_padded_vec::<Pkcs7>(plain);
         Ok(B64.encode(ct))
     }
 
