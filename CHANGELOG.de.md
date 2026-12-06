@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- Französische (`README.fr.md`) und spanische (`README.es.md`) READMEs. Die Sprachleisten aller README-Fassungen verlinken jetzt English, Deutsch, Français und Español.
+
 ## [0.1.1] - 2026-12-02
 
 ### Geändert
