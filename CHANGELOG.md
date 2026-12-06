@@ -8,6 +8,10 @@
 
 - French (`README.fr.md`) and Spanish (`README.es.md`) READMEs. The language bars of all README versions now link English, Deutsch, Français and Español.
 
+### Changed
+
+- Design documents in `docs/` are now English-first: `docs/<name>.md` is canonical, the German originals are kept as `docs/<name>.de.md`, and both link to each other. The English versions are machine-translated and still await native-speaker review.
+
 ## [0.1.1] - 2026-12-02
 
 ### Changed
