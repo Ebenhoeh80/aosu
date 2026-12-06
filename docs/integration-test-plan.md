@@ -1,51 +1,53 @@
-# Test- und Einsatzplan: smart-aosu-cloud (Stand 2026-11-21)
+# Test and deployment plan: smart-aosu-cloud (as of 2026-11-21)
 
-> ⚠ Veraltet (2026-11-22): „Kein eigener Client, solange `smart-aosu-cloud` den Bedarf abdecken kann" ist durch ADR 0002 überholt. `smart-aosu-cloud` wurde zurückgestellt (Extraktion derselben App-Geheimnisse, PolyForm Strict), der eigene Client ist implementiert. Maßgeblich ist `docs/adr-0002-path-reassessment.md`.
+[English](integration-test-plan.md) · [Deutsch](integration-test-plan.de.md)
 
-Entscheidung (historisch, 2026-11-21): Wiederverwendung vor Eigenentwicklung (ADR 0001). Kein eigener Client, solange `tapion69/smart-aosu-cloud` den Bedarf abdecken kann.
+> ⚠ Outdated (2026-11-22): "No own client as long as `smart-aosu-cloud` covers the need" has been superseded by ADR 0002. `smart-aosu-cloud` was deferred (extraction of the same app secrets, PolyForm Strict), and the own client is implemented. `docs/adr-0002-path-reassessment.md` is authoritative.
 
-## Befund zur Nutzbarkeit
+Decision (historical, 2026-11-21): reuse before own development (ADR 0001). No own client as long as `tapion69/smart-aosu-cloud` covers the need.
 
-| Prüfpunkt | Ergebnis | Evidenz |
+## Finding on usability
+
+| Checkpoint | Result | Evidence |
 |---|---|---|
-| Zielkonstellation (Kameras hinter H1L, Video + PTZ) | passt grundsätzlich | README des Projekts (Autorenangabe, nur eigener Aufbau) |
-| **Kameramodelle des Nutzers** | **alle 4 Kameras sind C7S**: Terasse Norden (SN …146346), Garten Süden (…145784), Einfahrt Süden (…146173), Garten Westen (…145084) | App, Geräteinfos je Kamera, am Testgerät gelesen |
-| Einordnung C7S zu C5L | Nutzerangabe: „C7S ist nur die 3K-Variante der C5L mit 2K" (von mir nicht technisch verifiziert, aber plausibel als gleiche Hardware-/SDK-Familie mit höherer Auflösung) | Nutzerangabe 2026-11-21 |
-| Validierte Modelle des Projekts | nur **C5L** und **C9C3CA11** hinter H1L | README, INSTALLATION_TEST.md |
-| Basisstationsmodell | nicht ermittelt: Der App-Pfad zu „Basisstationinfos" führt in dieser Version abweichend zur „TrueSight Intelligenz"-Cloud-Abo-Seite statt zu Geräteinfos. Weitere Versuche abgebrochen (Risiko von Fehltipps auf Teilen/Abmelden/Store während der Navigation). | Testgerät, mehrere Navigationsversuche |
-| Voraussetzungsdateien | „APK Lite" (ca. 1,7 MB) und „OEM-ZIP" (ca. 87 KB), **Version 5.10.12**, per Prüfsumme festgelegt; andere Versionen werden abgelehnt | INSTALLATION_TEST.md |
-| Herkunft dieser Dateien | **nicht dokumentiert**; „modifizierte APK" laut README, Tester muss sie „rechtmäßig beschaffen". Aus unserer 5.11.20 nicht herstellbar | README, Doku-Durchsicht |
-| Anmeldung | mit E-Mail/Passwort über ein „fiktives Android-Profil"; laut Autor **auf keiner externen Installation bestätigt**; Sperre von einer Stunde zwischen Versuchen | INSTALLATION_TEST.md |
-| Testumgebung | Autor empfiehlt ein **zweites Home Assistant**, die Installation ist noch kein HACS-Release (manuelles Kopieren) | INSTALLATION_TEST.md |
-| Lizenz | PolyForm Strict: nur eigene Nutzung, keine Änderungen/Weitergabe | LICENSE des Projekts |
+| Target setup (cameras behind H1L, video + PTZ) | basically fits | README of the project (author's statement, own setup only) |
+| **User's camera models** | **all 4 cameras are C7S**: Terasse Norden (SN …146346), Garten Süden (…145784), Einfahrt Süden (…146173), Garten Westen (…145084) | App, device info per camera, read on the test device |
+| Classification of C7S vs. C5L | User statement: "C7S is only the 3K variant of the C5L with 2K" (not technically verified by me, but plausible as the same hardware/SDK family with higher resolution) | User statement 2026-11-21 |
+| Validated models of the project | only **C5L** and **C9C3CA11** behind H1L | README, INSTALLATION_TEST.md |
+| Base station model | not determined: in this version, the app path to "Basisstationinfos" leads instead to the "TrueSight Intelligenz" cloud subscription page rather than device info. Further attempts abandoned (risk of mis-taps on parts/unsubscribe/store during navigation). | Test device, several navigation attempts |
+| Prerequisite files | "APK Lite" (approx. 1.7 MB) and "OEM ZIP" (approx. 87 KB), **version 5.10.12**, fixed by checksum; other versions are rejected | INSTALLATION_TEST.md |
+| Origin of these files | **not documented**; "modified APK" according to the README, the tester must "obtain them lawfully". Cannot be produced from our 5.11.20 | README, documentation review |
+| Login | with email/password via a "fictitious Android profile"; according to the author **not confirmed on any external installation**; one-hour lockout between attempts | INSTALLATION_TEST.md |
+| Test environment | author recommends a **second Home Assistant**; installation is not yet a HACS release (manual copying) | INSTALLATION_TEST.md |
+| License | PolyForm Strict: own use only, no modifications/redistribution | project's LICENSE |
 
-## Bewertung
+## Assessment
 
-Erfolgswahrscheinlichkeit, dass die Integration **mit Ihren C7S-Kameras** funktioniert, ohne Anpassung: ca. **30 bis 40 %** (Schätzung, leicht angehoben, weil alle vier Kameras identisch C7S sind und laut Nutzerangabe eng mit der validierten C5L verwandt — gleiche Baureihe, nur höhere Auflösung). Weiterhin unverändert: Anmeldeprofil extern unbestätigt, Voraussetzungsdateien (APK Lite + OEM-ZIP für 5.10.12) nicht ohne Weiteres beschaffbar (siehe unten).
+Estimated probability that the integration works **with your C7S cameras** without modification: approx. **30 to 40%** (estimate, slightly raised because all four cameras are identically C7S and, according to the user, closely related to the validated C5L — same product series, only higher resolution). Unchanged: the login profile is unconfirmed externally, and the prerequisite files (APK Lite + OEM ZIP for 5.10.12) are not readily obtainable (see below).
 
-## Entscheidungen
+## Decisions
 
-1. **Nicht blind installieren.** Ohne die zwei Dateien läuft die Einrichtung nicht an, und selbst gebaute Ersatzdateien würden die Prüfsummen nicht erfüllen und wären eine unautorisierte Ableitung der Aosu-APK.
-2. **Kontakt zum Autor zuerst** (Entwurf unten): Bezugsquelle der Dateien, Erwartung für C7S, Bereitschaft zu Fremdtests und zu einer freieren Lizenz für Beiträge. Wir wären seine erste externe Testinstallation, das ist ein Gewinn für ihn.
-3. **Keine Anmeldung** mit den Testzugangsdaten, bevor die Voraussetzungen stehen (ToS-Risiko, einstündige Sperre, kein Nutzen). `Credential_aosu_test` wurde bisher **nicht** abgerufen.
-4. **Weg A** (Ereignisse über Push-Benachrichtigungen) bleibt als risikofreie Ergänzung. Die App bietet pro Kamera „Nachrichtenwarnung" und „Bewegungserkennung" (bei „Terasse Norden" aktiviert). Der Monitor hat bisher keine Benachrichtigung erfasst.
+1. **Do not install blindly.** Without the two files, setup does not even start, and self-built substitute files would not meet the checksums and would be an unauthorized derivative of the Aosu APK.
+2. **Contact the author first** (draft below): source of the files, expectation for C7S, willingness to accept external tests and a more permissive license for contributions. We would be his first external test installation, which is a benefit for him.
+3. **No login** with the test credentials before the prerequisites are in place (ToS risk, one-hour lockout, no benefit). `Credential_aosu_test` has **not** been retrieved so far.
+4. **Path A** (events via push notifications) remains as a risk-free addition. The app offers "Nachrichtenwarnung" and "Bewegungserkennung" per camera (enabled for "Terasse Norden"). The monitor has not captured any notification so far.
 
-## Herkunft der Voraussetzungsdateien (Code-Review, nicht ausgeführt)
+## Origin of prerequisite files (code review, not executed)
 
-Die Module `oem_resource_bundle.py` und `profile_bootstrap.py` des Fremdprojekts wurden **nur gelesen, nicht ausgeführt**. Befund: Das OEM-ZIP enthält fünf per SHA-256 geprüfte Dateien aus der **vollen** Aosu-APK (u. a. `AndroidManifest.xml`, `certificate.der`, `libthing_security_algorithm.so`), aus denen App-Key, App-Secret und weitere Identitätsdaten ausgelesen werden. Das Profil-Modul erzeugt zusätzlich ein Kunstprofil, das ein echtes Android-Gerät imitiert.
+The modules `oem_resource_bundle.py` and `profile_bootstrap.py` of the third-party project were **only read, not executed**. Finding: the OEM ZIP contains five SHA-256-checked files from the **full** Aosu APK (among others `AndroidManifest.xml`, `certificate.der`, `libthing_security_algorithm.so`), from which the app key, app secret and further identity data are read. The profile module additionally creates an artificial profile that imitates a real Android device.
 
-**Entscheidung:** Diese Extraktion führe ich nicht durch, auch nicht mit dem Testkonto und auch nicht, nachdem Sie die 5.10.12 selbst heruntergeladen haben. Das ist unabhängig von der Frage „eigenes Konto, eigene Geräte" eine bewusst gezogene Grenze, weil die urheberrechtliche Einordnung (§ 69e UrhG, ggf. § 95a UrhG) ungeklärt ist und eine Fehleinschätzung hier nicht revidierbar wäre (Kontosperre, Rechtsrisiko). Eine erneute Bitte ändert daran nichts; nötig wäre eine tatsächliche juristische Prüfung. Das 5.10.12-Download liegt unangetastet unter `Aosu_5.10.12_APKPure.xapk` im Projektordner.
+**Decision:** I will not perform this extraction, not even with the test account and not even after you have downloaded 5.10.12 yourself. Independently of the question "own account, own devices", this is a deliberately drawn boundary because the copyright assessment (§ 69e UrhG, possibly § 95a UrhG) is unclear and a misjudgment here cannot be undone (account ban, legal risk). A repeated request changes nothing; what would be needed is an actual legal review. The 5.10.12 download remains untouched at `Aosu_5.10.12_APKPure.xapk` in the project folder.
 
-## Risiken
+## Risks
 
-- Kontosperre durch inoffiziellen Zugriff (README-Warnung anderer Projekte, bei diesem nicht ausgeschlossen). Mitigation: nur das Testkonto mit geteilten Geräten, Anmeldeversuche selten.
-- Projekt kann sich schnell ändern oder eingestellt werden (Ein-Personen-Projekt, Betaphase).
-- Unfertige PTZ-Freigabe bei C9-Modellen: Nutzung nur mit Sicherheitsvorkehrungen, bei C7S unbekannt.
+- Account ban through unofficial access (warning in other projects' READMEs, not excluded here). Mitigation: only the test account with shared devices, infrequent login attempts.
+- Project may change quickly or be abandoned (one-person project, beta phase).
+- Incomplete PTZ enablement on C9 models: use only with safety precautions, unknown for C7S.
 
-## Nächste Schritte
+## Next steps
 
-1. Nutzer: Anfrage an den Autor senden oder mir das Posten im Projekt ausdrücklich erlauben (Entwurf in `outreach.md`, Abschnitt 3).
-2. Nutzer: Falls Sie die zwei Dateien vom Autor bekommen, in einen Ordner legen und mir den Pfad nennen. Dann: Backup, Test-HA oder Entwicklungsinstanz, Installation, Anmeldung mit `Credential_aosu_test`.
-3. Erledigt: Alle 4 Kameramodelle ermittelt (alle C7S). Basisstationsmodell am Gerät nicht erreichbar (App-Navigationsproblem); falls nötig, später per anderer Quelle (Typenschild, Rechnung) ermitteln.
-4. Ich: Ergebnisse des Benachrichtigungs-Monitors auswerten und bei Erfolg den HA-Blueprint (Kanal → Ereignis) erstellen.
-5. Ohne Antwort des Autors innerhalb von ca. 3 Wochen: Weg A plus Anfrage an Aosu als dauerhafte Lösung, Video bleibt in der App.
+1. User: send the request to the author or explicitly allow me to post in the project (draft in `outreach.md`, section 3).
+2. User: if you get the two files from the author, put them in a folder and tell me the path. Then: backup, test HA or development instance, installation, login with `Credential_aosu_test`.
+3. Done: all 4 camera models determined (all C7S). Base station model not reachable on the device (app navigation problem); if needed, determine later from another source (type plate, invoice).
+4. Me: evaluate the notification monitor results and, if successful, build the HA blueprint (channel → event).
+5. Without a reply from the author within approx. 3 weeks: path A plus the request to Aosu as a permanent solution; video stays in the app.

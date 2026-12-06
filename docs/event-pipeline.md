@@ -1,77 +1,79 @@
-# Event-Pipeline: Push-Benachrichtigung → normalisiertes Ereignis
+# Event pipeline: push notification → normalized event
 
-Eine Quelle der Wahrheit für die Zuordnungsregeln, unabhängig implementiert in Python (`tools/event_pipeline.py`, dort wo `adb` läuft) und Rust (`crates/aosu-core`, dort wo Desktop/HA konsumieren), mit Paritätstests gegen dieselben Fixtures. „Dieselbe Pipeline" heißt hier: dieselben Regeln, zweimal verifizierbar umgesetzt — nicht ein einziges gemeinsames Binary, da Python (adb-Zugriff) und Rust (Desktop-App) getrennte Prozesse sind.
+[English](event-pipeline.md) · [Deutsch](event-pipeline.de.md)
 
-## Wichtiger Korrekturbefund (2026-11-22)
+A single source of truth for the mapping rules, implemented independently in Python (`tools/event_pipeline.py`, where `adb` runs) and Rust (`crates/aosu-core`, where desktop/HA consume), with parity tests against the same fixtures. "The same pipeline" here means: the same rules, implemented and verifiable twice — not a single shared binary, since Python (adb access) and Rust (desktop app) are separate processes.
 
-Der Android-Kanalname von `event.v2` lautet laut Gerät **„Benachrichtigung über Klingelereignisse"** (klingt nach Klingel-spezifisch). Der tatsächlich beobachtete Text war aber „Ereignis vor Garten Süden entdeckt" — generisch, **nicht** „Bewegung erkannt" oder „Klingel gedrückt". Der Kanalname sagt also nicht zuverlässig voraus, was im Text steht. Die App selbst unterscheidet intern „Gesamtereignisse" von „BewegungEreignisse" (siehe Sicherheitsbericht in der App) — es gibt also vermutlich mehrere Ereignis-Unterarten, die der Kanalname allein nicht verrät.
+## Important correction finding (2026-11-22)
 
-**Konsequenz:** Klassifikation läuft primär über den **Textinhalt** (spezifische Schlüsselwörter), Kanal nur als schwacher Fallback-Hinweis. Wo keine spezifische Schlüsselwort-Übereinstimmung vorliegt, wird nicht spekulativ auf „Motion" geraten, sondern die Unsicherheit bleibt in den Metadaten sichtbar (`confidence`-Feld).
+According to the device, the Android channel name of `event.v2` is "Benachrichtigung über Klingelereignisse" (sounds doorbell-specific). But the text actually observed was "Ereignis vor Garten Süden entdeckt" — generic, **not** "Bewegung erkannt" or "Klingel gedrückt". The channel name therefore does not reliably predict what the text says. The app itself internally distinguishes "Gesamtereignisse" from "BewegungEreignisse" (see the security report in the app) — so there are probably several event subtypes that the channel name alone does not reveal.
 
-## Normalisiertes Vokabular
+**Consequence:** classification runs primarily via the **text content** (specific keywords), with the channel only as a weak fallback hint. Where there is no specific keyword match, we do not speculatively guess "Motion"; instead the uncertainty remains visible in the metadata (`confidence` field).
+
+## Normalized vocabulary
 
 `MotionDetected`, `HumanDetected`, `VehicleDetected`, `PackageDetected`, `DoorbellPressed`, `TamperDetected`, `BatteryLow`, `IntercomCall`, `DeviceOffline`, `DeviceOnline`, `UnknownVendorEvent`.
 
-Die letzten drei (`TamperDetected`, `BatteryLow`, `IntercomCall`) sind Ergänzungen zur Beispielliste der Aufgabenstellung, begründet durch real am Gerät gelesene Kanalnamen (`dismantle.v2`, `lowpower.v2`, `call.v2`) — Weglassen hieße, belegte Information zu verwerfen, was die Pipeline ausdrücklich nicht tun soll.
+The last three (`TamperDetected`, `BatteryLow`, `IntercomCall`) are additions to the example list in the task specification, justified by channel names actually read from the device (`dismantle.v2`, `lowpower.v2`, `call.v2`) — omitting them would mean discarding documented information, which the pipeline is explicitly not supposed to do.
 
-## Zuordnungstabelle
+## Mapping table
 
-| Kanal (`mId`) | Android-Anzeigename (belegt, vom Gerät gelesen) | Textmuster (belegt oder vermutet) | Normalisierter Typ | Konfidenz |
+| Channel (`mId`) | Android display name (confirmed, read from device) | Text pattern (confirmed or presumed) | Normalized type | Confidence |
 |---|---|---|---|---|
-| `event.v2` | „Benachrichtigung über Klingelereignisse" | `Ereignis vor <Kamera> entdeckt` (belegt, 1 Sample) | `MotionDetected` | **niedrig** — generischer Text, keine Unterart erkennbar |
-| `event.v2` | — | enthält „Bewegung"/„Person"/„Mensch"/„Fahrzeug"/„Auto"/„Paket"/„Klingel" (noch nie beobachtet) | `MotionDetected`/`HumanDetected`/`VehicleDetected`/`PackageDetected`/`DoorbellPressed` je nach Treffer | mittel, erst bei realer Beobachtung hoch |
-| `ring.v2` | „Benachrichtigung über Klingel" | beliebig (Kanalsemantik eindeutig) | `DoorbellPressed` | hoch (Kanalname eindeutig) |
-| `dismantle.v2` | „Benachrichtigung über demontierte Klingel ohne Erlaubnis" | beliebig | `TamperDetected` | hoch |
-| `lowpower.v2` | „Benachrichtigung über niedrigen Batteriezustand" | beliebig | `BatteryLow` | hoch |
-| `call.v2` | „Anruf durch Familie" | beliebig | `IntercomCall` | hoch |
-| `silence.v2` | „Sofortiges Benachrichtigung-Update" | i. d. R. kein sichtbarer Text | `UnknownVendorEvent` | — (Funktion unklar, siehe `apk-findings.md`) |
-| `default.v2` | „Andere nicht eingeordnete Benachrichtigungen" | beliebig | `UnknownVendorEvent` | — |
-| unbekannter Kanal | — | — | `UnknownVendorEvent` | — |
+| `event.v2` | "Benachrichtigung über Klingelereignisse" | `Ereignis vor <Kamera> entdeckt` (confirmed, 1 sample) | `MotionDetected` | **low** — generic text, no subtype recognizable |
+| `event.v2` | — | contains "Bewegung"/"Person"/"Mensch"/"Fahrzeug"/"Auto"/"Paket"/"Klingel" (never observed yet) | `MotionDetected`/`HumanDetected`/`VehicleDetected`/`PackageDetected`/`DoorbellPressed` depending on match | medium, high only upon real observation |
+| `ring.v2` | "Benachrichtigung über Klingel" | arbitrary (channel semantics unambiguous) | `DoorbellPressed` | high (channel name unambiguous) |
+| `dismantle.v2` | "Benachrichtigung über demontierte Klingel ohne Erlaubnis" | arbitrary | `TamperDetected` | high |
+| `lowpower.v2` | "Benachrichtigung über niedrigen Batteriezustand" | arbitrary | `BatteryLow` | high |
+| `call.v2` | "Anruf durch Familie" | arbitrary | `IntercomCall` | high |
+| `silence.v2` | "Sofortiges Benachrichtigung-Update" | usually no visible text | `UnknownVendorEvent` | — (function unclear, see `apk-findings.md`) |
+| `default.v2` | "Andere nicht eingeordnete Benachrichtigungen" | arbitrary | `UnknownVendorEvent` | — |
+| unknown channel | — | — | `UnknownVendorEvent` | — |
 
-`DeviceOffline`/`DeviceOnline` kommen **nicht** aus Push-Benachrichtigungen, sondern aus Transport-/Verbindungsbeobachtung (bereits in `aosu-core::EventKind::Connectivity`/`System` vorhanden). In dieser Pipeline bleiben sie unbelegt/unbenutzt, bis eine reale Quelle dafür existiert.
+`DeviceOffline`/`DeviceOnline` come **not** from push notifications, but from transport/connection observation (already present as `aosu-core::EventKind::Connectivity`/`System`). In this pipeline they remain unconfirmed/unused until a real source for them exists.
 
-## Nie verworfene Rohdaten
+## Raw data never discarded
 
-Die Python-Normalisierung (`tools/event_pipeline.py`) und der persistente Store (`StoredEvent.raw_json`) tragen den vollständigen Rohblock (Kanal, Titel, Text, `key`, Zeitstempel). Das Rust-`Event` aus `crates/aosu-core/src/notification_pipeline.rs` enthält dagegen nur ausgewählte Metadaten (`channel`, `raw_text`, `confidence`, `classification_note`, `event_id`) — der vollständige Rohblock bleibt in der JSONL-Datei bzw. im Store erhalten. Unbekannte Kanäle oder Textmuster erzeugen `UnknownVendorEvent`, nie ein verworfenes Ereignis.
+The Python normalization (`tools/event_pipeline.py`) and the persistent store (`StoredEvent.raw_json`) carry the complete raw block (channel, title, text, `key`, timestamp). The Rust `Event` from `crates/aosu-core/src/notification_pipeline.rs`, by contrast, contains only selected metadata (`channel`, `raw_text`, `confidence`, `classification_note`, `event_id`) — the complete raw block remains in the JSONL file or the store. Unknown channels or text patterns produce `UnknownVendorEvent`, never a discarded event.
 
-## Integrationspunkt: JSONL-Datei
+## Integration point: JSONL file
 
-`tools/notification_bridge.py --jsonl-out <Pfad>` schreibt ein normalisiertes Ereignis pro Zeile (anhängend). Sowohl die Home-Assistant-Integration (`binary_sensor.py` im Modus „Notification-Bridge", `push_log_backend.py`) als auch der Desktop-Client (`NotificationLogTransport`, Registry-Name `push-log`, wählbar in Einstellungen) lesen dieselbe Datei — kein gemeinsamer Prozess, aber dieselbe Datenquelle und dasselbe Format.
+`tools/notification_bridge.py --jsonl-out <Pfad>` writes one normalized event per line (appending). Both the Home Assistant integration (`binary_sensor.py` in "Notification-Bridge" mode, `push_log_backend.py`) and the desktop client (`NotificationLogTransport`, registry name `push-log`, selectable in settings) read the same file — no shared process, but the same data source and format.
 
-## Kanonisches Vokabular im Rust-Kern
+## Canonical vocabulary in the Rust core
 
-`aosu-core::EventKind` nutzt intern kurze, Rust-idiomatische Varianten (`Motion`, `Person`, `Vehicle`, `Package`, `Doorbell`, `LowBattery`, `Tamper`, `IntercomCall`). Für alles Konsumentenseitige (Tauri-DTOs, künftig auch Logs) übersetzt `EventKind::wire_name()` das in das kanonische Vokabular oben (`MotionDetected`, `HumanDetected`, …). Das ist eine bewusste Namenskonventions-Differenz zwischen den Sprachen, keine stillschweigende Abweichung — mit eigenem Test (`device::tests::wire_name_matches_the_canonical_vocabulary_from_event_pipeline_doc`) abgesichert.
+`aosu-core::EventKind` uses short, Rust-idiomatic variants internally (`Motion`, `Person`, `Vehicle`, `Package`, `Doorbell`, `LowBattery`, `Tamper`, `IntercomCall`). For everything consumer-side (Tauri DTOs, later also logs), `EventKind::wire_name()` translates these into the canonical vocabulary above (`MotionDetected`, `HumanDetected`, …). This is a deliberate naming-convention difference between the languages, not a silent deviation — secured by its own test (`device::tests::wire_name_matches_the_canonical_vocabulary_from_event_pipeline_doc`).
 
-## Verifizierte Parität (Stand 2026-11-22)
+## Verified parity (as of 2026-11-22)
 
-- `tools/event_pipeline.py::normalize()` und `crates/aosu-core/src/notification_pipeline.rs::normalize()` sind unabhängig gegen dieselben Testfälle verifiziert (gleiche Kanäle, gleiche Schlüsselwörter, gleiche Konfidenzstufen).
-- `crates/aosu-core/tests/real_data.rs` liest eine **echte, nur im Kameranamen anonymisierte** Aufzeichnung (`tests/fixtures/real_capture_anonymized.jsonl`) — dieselbe Datei liegt auch unter `tests/fixtures/` für die Python-Seite (`test_ha_push_log_backend.py`). Damit ist die Parität nicht nur an synthetischen, sondern an echten Gerätedaten geprüft.
+- `tools/event_pipeline.py::normalize()` and `crates/aosu-core/src/notification_pipeline.rs::normalize()` are verified independently against the same test cases (same channels, same keywords, same confidence levels).
+- `crates/aosu-core/tests/real_data.rs` reads a **real recording, anonymized only in the camera name** (`tests/fixtures/real_capture_anonymized.jsonl`) — the same file is also under `tests/fixtures/` for the Python side (`test_ha_push_log_backend.py`). Parity is thus checked not only against synthetic cases but against real device data.
 
-## Event Platform: persistenter Store (Stand 2026-11-22)
+## Event Platform: persistent store (as of 2026-11-22)
 
-Die Event-Pipeline normalisiert einzelne Zeilen; der **Event-Store** macht daraus eine dauerhafte, abfragbare Historie. Zwei unabhängige, aber schema-identische Implementierungen, je eine eigene SQLite-Datei pro Prozess (kein gemeinsamer Schreibzugriff nötig, da beide Seiten dieselbe JSONL-Quelle unabhängig neu einlesen können):
+The event pipeline normalizes individual lines; the **event store** turns them into a durable, queryable history. Two independent but schema-identical implementations, each with its own SQLite file per process (no shared write access needed, since both sides can re-read the same JSONL source independently):
 
-- Rust: `crates/aosu-core/src/event_store.rs` (`rusqlite`, `bundled`-Feature) — genutzt vom Desktop-Client über `NotificationLogTransport` (Registry-Name `push-log`), das die SQLite-Datei `<jsonl-pfad>.sqlite` neben der JSONL-Quelle anlegt.
-- Python: `tools/event_store.py` (nur Standardbibliothek, `sqlite3`) — gleiches Schema, eigenständig gegen dieselbe reale Fixture verifiziert (`tests/test_event_store.py`).
+- Rust: `crates/aosu-core/src/event_store.rs` (`rusqlite`, `bundled` feature) — used by the desktop client via `NotificationLogTransport` (registry name `push-log`), which creates the SQLite file `<jsonl-pfad>.sqlite` next to the JSONL source.
+- Python: `tools/event_store.py` (standard library only, `sqlite3`) — same schema, independently verified against the same real fixture (`tests/test_event_store.py`).
 
-### Schema-Versionierung
+### Schema versioning
 
-Konstante `SCHEMA_VERSION = 1` (beide Sprachen). Tabelle `schema_meta` hält genau eine Zeile mit der Version, mit der die Datei angelegt wurde. Beim Öffnen einer bestehenden Datei wird die gespeicherte Version gegen die Konstante geprüft:
+Constant `SCHEMA_VERSION = 1` (both languages). The `schema_meta` table holds exactly one row with the version the file was created with. When opening an existing file, the stored version is checked against the constant:
 
-- stimmt sie, wird normal geöffnet.
-- stimmt sie nicht, schlägt das Öffnen **laut fehl** (keine stille Migration, keine Datenverlust-Gefahr durch automatisches Schema-Ändern) — es existiert aktuell keine Migrationslogik. Eine künftige Schemaänderung muss entweder (a) `SCHEMA_VERSION` erhöhen und eine explizite Migrationsfunktion pro Sprache ergänzen, oder (b) rückwärtskompatibel bleiben (nur neue, optionale Spalten).
+- if it matches, the file opens normally.
+- if it does not match, opening **fails loudly** (no silent migration, no risk of data loss through automatic schema changes) — no migration logic currently exists. A future schema change must either (a) increase `SCHEMA_VERSION` and add an explicit migration function per language, or (b) remain backward-compatible (new, optional columns only).
 
-### Datenmodell (`StoredEvent` / `events`-Tabelle)
+### Data model (`StoredEvent` / `events` table)
 
-| Feld | Bedeutung |
+| Field | Meaning |
 |---|---|
-| `id` | Eindeutige ID, deterministisch aus dem Rohinhalt der Zeile abgeleitet (Hash) — macht wiederholtes Einlesen derselben JSONL-Datei idempotent (`INSERT OR IGNORE`), kein Duplikat bei erneutem Start. |
-| `timestamp_ms` | Zeitstempel in Millisekunden seit Epoch. |
-| `event_type` | Kanonischer Typ aus dem Vokabular oben. |
-| `channel` | Android-Kanalname (Rohwert, für Diagnose). |
-| `camera_name` | Kameraname, falls bekannt (`None`/`null` möglich). |
-| `confidence` | Klassifikations-Konfidenz (`hoch`/`niedrig`/…, siehe Zuordnungstabelle). |
-| `classification_note` | Freitext-Begründung der Klassifikation (z. B. „generischer Text, defaulted"). |
-| `raw_json` | Die komplette Original-Zeile — nie verworfen, auch nicht bei unbekanntem `event_type`. |
+| `id` | Unique ID derived deterministically from the raw content of the line (hash) — makes repeated ingestion of the same JSONL file idempotent (`INSERT OR IGNORE`), no duplicate on restart. |
+| `timestamp_ms` | Timestamp in milliseconds since epoch. |
+| `event_type` | Canonical type from the vocabulary above. |
+| `channel` | Android channel name (raw value, for diagnostics). |
+| `camera_name` | Camera name, if known (`None`/`null` possible). |
+| `confidence` | Classification confidence ("high"/"low"/…, see mapping table). |
+| `classification_note` | Free-text rationale for the classification (e.g. "generic text, defaulted"). |
+| `raw_json` | The complete original line — never discarded, not even for an unknown `event_type`. |
 
-Funktionsumfang (identisch in beiden Sprachen, siehe Tests): Ingestion mit Dedup- und Fehlerbericht (`inserted`/`duplicates`/`malformed`, inkl. Fehlertext-Stichproben), Abfrage mit Filter (Kamera, Typ, Zeitraum, Volltextsuche) und Pagination, Geräteaktivität (Events pro Kamera, zuletzt gesehen, Kategorien), Analytics (heute, nach Kamera, nach Typ, 14-Tage-Verlauf), Export (JSON, CSV), Aufbewahrung (löschen nach Alter und/oder maximaler Zeilenzahl).
+Feature set (identical in both languages, see tests): ingestion with dedup and error report (`inserted`/`duplicates`/`malformed`, including error text samples), query with filters (camera, type, time period, full-text search) and pagination, device activity (events per camera, last seen, categories), analytics (today, by camera, by type, 14-day history), export (JSON, CSV), retention (delete by age and/or maximum number of rows).

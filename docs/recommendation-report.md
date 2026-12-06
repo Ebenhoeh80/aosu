@@ -1,54 +1,56 @@
-# Empfehlungsbericht: Open-Source-Desktop-Ersatz für Aosu (com.glazero.android 5.11.20)
+# Recommendation report: open-source desktop replacement for Aosu (com.glazero.android 5.11.20)
 
-> ⚠ Veraltet (2026-11-22): Die Empfehlung wurde durch ADR 0002 und den implementierten Code überholt. Maßgeblich ist `docs/adr-0002-path-reassessment.md` (Weg A „Push-Ereignisse" primär, `smart-aosu-cloud` zurückgestellt). Dieses Dokument bleibt als historischer Entwurf erhalten.
+[English](recommendation-report.md) · [Deutsch](recommendation-report.de.md)
 
-Stand: 2026-11-21 · Status: veraltet (Entwurf, vor Implementierung) · Quellen: APK-Inventar (REA 6.10.1), zwei Recherche-Worker (Websuche, teils nur Suchsnippets)
+> ⚠ Outdated (2026-11-22): the recommendation has been superseded by ADR 0002 and the implemented code. `docs/adr-0002-path-reassessment.md` is authoritative (path A "push events" primary, `smart-aosu-cloud` deferred). This document is kept as a historical draft.
 
-## 1. Belegte Fakten
+As of: 2026-11-21 · Status: outdated (draft, before implementation) · Sources: APK inventory (REA 6.10.1), two research workers (web search, partly only search snippets)
 
-- Die App enthält Tuya-SDK-Komponenten: `libThingCameraSDK`, `libThingP2PSDK`, `libthing_security`, `libThingSmartLink`, `assets/thing_uni_plugins`. Dazu kommen Agora RTC/RTM, React Native (Hermes), Getui-Push und eigene Bibliotheken `libglazero-iot` / `libglazero-security`.
-- Der Hersteller-Tuya-Bezug ist damit belegt. **Nicht belegt** ist, ob die Geräte über die öffentliche Tuya-Cloud oder über eine eigene Glazero-Cloud (HomeBase-Geräte) laufen.
-- Es gibt kein bekanntes Projekt und keine HA-Integration speziell für AOSU. Ein HA-Community-Thread (2025) nennt weder RTSP noch ONVIF noch eine lokale API (unverifiziert).
+## 1. Confirmed facts
 
-## 2. Projektinventar (Auszug, relevante zuerst)
+- The app contains Tuya SDK components: `libThingCameraSDK`, `libThingP2PSDK`, `libthing_security`, `libThingSmartLink`, `assets/thing_uni_plugins`. It also includes Agora RTC/RTM, React Native (Hermes), Getui push and own libraries `libglazero-iot` / `libglazero-security`.
+- The manufacturer's Tuya connection is thus confirmed. **Not confirmed** is whether the devices run through the public Tuya cloud or through a proprietary Glazero cloud (HomeBase devices).
+- There is no known project and no HA integration specifically for AOSU. An HA community thread (2025) mentions neither RTSP nor ONVIF nor a local API (unverified).
 
-| Projekt | Lizenz | Nutzen für uns | Hinweis |
+## 2. Project inventory (excerpt, relevant ones first)
+
+| Project | License | Use for us | Note |
 |---|---|---|---|
-| go2rtc (Tuya-Quelle) | vor Nutzung prüfen | WebRTC-Stream-Backend, Zwei-Wege-Audio | Smart API: Tuya-Smart-Konto, Smart Life nicht unterstützt; Cloud API braucht Abo „IoT Video Live Stream" |
-| DanEng1982/tuya-rtsp-bridge | MIT (laut Worker) | Windows-Installer, RTSP, PTZ über LAN | Aktivität unklar |
-| seydx/tuya-ipc-terminal | MIT (laut Worker) | Go-Engine WebRTC zu RTSP | Aktivität unklar |
-| tuya/tuya-device-sharing-sdk | MIT (laut Worker) | Geräte-API, kein Video | Einsatz mit OEM-Apps unbestätigt |
-| Offizielle HA-Tuya-Integration | HA-Core | Basis für Entitäten | Kamera-Livestream eingeschränkt |
-| xtend_tuya (HACS) | prüfen | Zusatzentitäten | Nur falls Kamera im Tuya-Konto landet |
-| Scrypted Tuya-Plugin | prüfen | Alternative | Braucht eigenes IoT-Projekt |
+| go2rtc (Tuya source) | check before use | WebRTC stream backend, two-way audio | Smart API: Tuya smart account, Smart Life not supported; cloud API needs the "IoT Video Live Stream" subscription |
+| DanEng1982/tuya-rtsp-bridge | MIT (per worker) | Windows installer, RTSP, PTZ via LAN | Activity unclear |
+| seydx/tuya-ipc-terminal | MIT (per worker) | Go engine WebRTC to RTSP | Activity unclear |
+| tuya/tuya-device-sharing-sdk | MIT (per worker) | Device API, no video | Use with OEM apps unconfirmed |
+| Official HA Tuya integration | HA Core | Basis for entities | Camera live stream limited |
+| xtend_tuya (HACS) | check | Additional entities | Only if the camera lands in the Tuya account |
+| Scrypted Tuya plugin | check | Alternative | Needs its own IoT project |
 
-Lizenzangaben stammen aus Worker-Berichten und sind vor jeder Wiederverwendung an der Quelle zu prüfen.
+License information comes from worker reports and must be checked at the source before any reuse.
 
-## 3. Entscheidungsregel (70 %)
+## 3. Decision rule (70%)
 
-Kein Projekt deckt nachweislich 70 % der Zielfunktion für Aosu ab. Die Stream-Projekte decken Livebild ab, aber nur, wenn die Kamera in einem unterstützten Tuya-Konto erreichbar ist. Das ist für Aosu ungeprüft. Events, Aufnahmen, Geräteverwaltung und Pairing fehlen meist.
+No project demonstrably covers 70% of the target function for Aosu. The streaming projects cover live view, but only if the camera is reachable in a supported Tuya account. That is unverified for Aosu. Events, recordings, device management and pairing are mostly missing.
 
-## 3a. Aktualisierung nach APK- und Gerätemessung (2026-11-21)
+## 3a. Update after APK and device measurement (2026-11-21)
 
-Details in `apk-findings.md`. Kurzfassung: Aosu nutzt das Tuya-SDK mit **Glazeros eigener Cloud** (`api.aosulife.com`). Beim Livebild gab es **keinen LAN-Verkehr** zu Kamera oder Basisstation H1L, Steuerung und Video liefen über Cloud-Verbindungen (HTTPS, MQTT-TLS, UDP/Relay). Die H1L steht an einem anderen Standort und ist nur remote erreichbar, ein LAN-Test ist daher derzeit nicht möglich. Damit gilt:
+Details in `apk-findings.md`. Summary: Aosu uses the Tuya SDK with **Glazero's own cloud** (`api.aosulife.com`). During live view there was **no LAN traffic** to the camera or the H1L base station; control and video ran via cloud connections (HTTPS, MQTT-TLS, UDP/relay). The H1L is at a different site and only reachable remotely, so a LAN test is currently not possible. Therefore:
 
-- Weg 2 (öffentliche Tuya-Route, go2rtc, Smart Life) ist für Aosu sehr wahrscheinlich **nicht** nutzbar. Offiziell geprüft ist das nicht.
-- Eine lokale Schnittstelle der H1L (Tuya-LAN auf UDP 6666/6667, TCP 6668) ist **unbestätigt** und nur am Standort der H1L prüfbar.
+- Path 2 (public Tuya route, go2rtc, Smart Life) is very likely **not** usable for Aosu. This has not been officially checked.
+- A local interface on the H1L (Tuya LAN on UDP 6666/6667, TCP 6668) is **unconfirmed** and can only be checked at the H1L's site.
 
-## 4. Gerankte Wege (aktualisiert)
+## 4. Ranked paths (updated)
 
-Neue Rangfolge: (a) Dokumentation und Architekturentwurf mit offener Schnittstellenschicht (jetzt machbar); (b) LAN-Prüfung der H1L am Standort, danach lokaler Client falls möglich (blockiert, Standort); (c) Client gegen die Glazero-Cloud nur mit Schlüsselextraktion (nicht freigegeben, rechtlich heikel). Die ursprüngliche Liste folgt zur Nachvollziehbarkeit.
+New ranking: (a) documentation and architecture design with an open interface layer (possible now); (b) LAN check of the H1L on site, then a local client if possible (blocked, site access); (c) client against the Glazero cloud only with key extraction (not authorized, legally delicate). The original list follows for traceability.
 
-### Ursprüngliche Liste
+### Original list
 
-1. **Kompatibilitätstest zuerst (Konfidenz hoch, Aufwand klein):** Mit einer echten Aosu-Kamera prüfen, ob sie über Smart-Life-QR/Device-Sharing oder go2rtc erreichbar ist. Ergebnis entscheidet alles Weitere.
-2. **Falls erreichbar: erweitern statt neu bauen.** Tauri/React-Desktop-Client um go2rtc oder tuya-rtsp-bridge als Stream-Backend. HA-Seite über go2rtc plus xtend_tuya, keine eigene Integration.
-3. **Falls nicht erreichbar: statische APK-Analyse** der Cloud-Endpunkte und Auth-Abläufe (JADX, dokumentierend). Reverse Engineering der App-Schlüssel und des P2P-Protokolls nur nach separater Freigabe, wegen rechtlicher Risiken (ToS, Umgehung von Schutzmaßnahmen) und fehlender Validierbarkeit ohne Gerät.
-4. **Eigener Voll-Nachbau:** nicht empfohlen.
+1. **Compatibility test first (high confidence, small effort):** With a real Aosu camera, check whether it is reachable via Smart Life QR/device sharing or go2rtc. The result decides everything else.
+2. **If reachable: extend rather than build anew.** Tauri/React desktop client with go2rtc or tuya-rtsp-bridge as stream backend. On the HA side use go2rtc plus xtend_tuya, no own integration.
+3. **If not reachable: static APK analysis** of the cloud endpoints and auth flows (JADX, documentation only). Reverse engineering the app keys and the P2P protocol only after separate approval, due to legal risks (ToS, circumvention of protection measures) and lack of verifiability without a device.
+4. **Own full reimplementation:** not recommended.
 
-## 5. Offene Punkte
+## 5. Open points
 
-- Besitzt der Nutzer eine Aosu-Kamera und ein Konto zum Test?
-- Tuya-Stream-Kosten/Quoten und ToS zu Drittclients (offizielle Doku nicht gefunden).
-- Lizenzen von go2rtc, xtend_tuya, device-sharing-sdk an der Quelle bestätigen.
-- Aktivität der MIT-Projekte (letzter Commit) prüfen.
+- Does the user own an Aosu camera and an account for testing?
+- Tuya streaming costs/quotas and ToS regarding third-party clients (official documentation not found).
+- Confirm the licenses of go2rtc, xtend_tuya and device-sharing-sdk at the source.
+- Check the activity of the MIT projects (last commit).

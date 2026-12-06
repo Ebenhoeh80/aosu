@@ -8,6 +8,10 @@
 
 - Französische (`README.fr.md`) und spanische (`README.es.md`) READMEs. Die Sprachleisten aller README-Fassungen verlinken jetzt English, Deutsch, Français und Español.
 
+### Geändert
+
+- Entwurfsdokumente in `docs/` sind jetzt englisch-primär: `docs/<name>.md` ist die maßgebliche Fassung, die deutschen Originale bleiben als `docs/<name>.de.md` erhalten, und beide verlinken aufeinander. Die englischen Fassungen sind maschinell übersetzt und warten noch auf eine Prüfung durch Muttersprachler.
+
 ## [0.1.1] - 2026-12-02
 
 ### Geändert

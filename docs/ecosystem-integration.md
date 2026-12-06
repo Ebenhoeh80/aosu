@@ -1,31 +1,33 @@
-# Ökosystem-Integration: vom Aosu-Client zur Tuya-Plattform
+# Ecosystem integration: from the Aosu client to a Tuya platform
 
-Dieses Dokument hält fest, welche Teile des Projekts bewusst markenunabhängig gehalten wurden, und wo die Grenze zum Aosu-Spezifischen liegt. Kein Punkt hier verzögert den primären Aosu-Client — es sind Entscheidungen, die bei gleichem Aufwand die generischere Variante wählen.
+[English](ecosystem-integration.md) · [Deutsch](ecosystem-integration.de.md)
 
-## Was bereits markenunabhängig ist
+This document records which parts of the project are deliberately kept brand-independent and where the boundary to Aosu-specific code lies. Nothing here delays the primary Aosu client — these are decisions that choose the more generic variant at equal effort.
 
-| Baustein | Ort | Status |
+## What is already brand-independent
+
+| Building block | Location | Status |
 |---|---|---|
-| Tuya-LAN-Rahmenformat (Magic-Bytes, CRC, Framing) | `crates/tuya-lan-protocol` | **Eigene Crate**, kennt kein Aosu/Glazero, nur das offene Tuya-Protokoll. Jeder Tuya-basierte Client (auch für andere Marken) kann sie verwenden. |
-| `Transport`-Trait, `Device`/`Capability`-Modell | `crates/aosu-core` | Markenunabhängig: `Device.model`/`Device.kind` sind freie Strings, `Capability`-Enum kennt keine Aosu-Spezifika. |
-| Transport-Registry | `crates/aosu-core/src/registry.rs` | Keine geschlossene Aufzählung mehr: `TransportRegistry::register(name, factory)` erlaubt es, einen weiteren Marken-Adapter zu registrieren, ohne Kern-Code zu ändern (kein dynamisches Nachladen von `.dll`/`.so`, sondern dasselbe Vertrauensmodell wie jede andere Rust-Abhängigkeit). |
-| Passive Netzwerk-Diagnose | `crates/aosu-core/src/diagnostics.rs` | Reiner Port-Scan, kein Aosu-Bezug. |
+| Tuya LAN frame format (magic bytes, CRC, framing) | `crates/tuya-lan-protocol` | **Own crate**, knows nothing about Aosu/Glazero, only the open Tuya protocol. Any Tuya-based client (also for other brands) can use it. |
+| `Transport` trait, `Device`/`Capability` model | `crates/aosu-core` | Brand-independent: `Device.model`/`Device.kind` are free strings, the `Capability` enum knows no Aosu specifics. |
+| Transport registry | `crates/aosu-core/src/registry.rs` | No longer a closed enumeration: `TransportRegistry::register(name, factory)` allows registering another brand adapter without changing core code (no dynamic loading of `.dll`/`.so`, but the same trust model as any other Rust dependency). |
+| Passive network diagnostics | `crates/aosu-core/src/diagnostics.rs` | Pure port scan, no Aosu reference. |
 
-## Was bewusst Aosu-spezifisch bleibt
+## What deliberately remains Aosu-specific
 
-- `CloudTransport` (Hostnamen `api.aosulife.com`, `Gz-Sign`-Feldnamen) — das ist naturgemäß herstellerspezifisch, gehört in `aosu-core`, nicht in die generische Crate.
-- Die Home-Assistant-Integration (`homeassistant/custom_components/aosu`) trägt bewusst die Domain `aosu`, weil sie *der* Aosu-Client ist, keine Plattform. Die wiederverwendbaren Bausteine darunter (`aosu-core`, `tuya-lan-protocol`) sind trotzdem bereits so geschnitten, dass eine zweite HA-Integration für eine andere Tuya-Marke dieselben Crates nutzen könnte.
-- `tools/notification_bridge.py` kennt die Aosu-App-Paket-ID und Kanalnamen fest verdrahtet — das ist angemessen, weil Benachrichtigungsformate je App unterschiedlich sind; eine Verallgemeinerung ohne zweites Beispiel wäre Spekulation.
+- `CloudTransport` (hostnames `api.aosulife.com`, `Gz-Sign` field names) — that is inherently manufacturer-specific and belongs in `aosu-core`, not in the generic crate.
+- The Home Assistant integration (`homeassistant/custom_components/aosu`) deliberately carries the domain `aosu` because it is *the* Aosu client, not a platform. The reusable building blocks underneath it (`aosu-core`, `tuya-lan-protocol`) are nevertheless already structured so that a second HA integration for another Tuya brand could use the same crates.
+- `tools/notification_bridge.py` has the Aosu app package ID and channel names hard-wired — that is appropriate because notification formats differ per app; generalizing without a second example would be speculation.
 
-## Geplante Integrationspunkte (noch nicht implementiert, Design vorbereitet)
+## Planned integration points (not yet implemented, design prepared)
 
-Sobald ein `Transport` echte Mediendaten liefert (`live()` liefert mehr als eine Fehlermeldung), sind folgende Anschlüsse ohne Architekturänderung möglich, weil `MediaStreamHandle` bereits als eigener Typ existiert statt direkt an eine UI-Komponente gekoppelt zu sein:
+As soon as a `Transport` delivers real media data (`live()` returns more than an error message), the following connections are possible without an architecture change, because `MediaStreamHandle` already exists as its own type instead of being coupled directly to a UI component:
 
-- **go2rtc/Frigate:** `MediaStreamHandle` könnte eine lokal erzeugte RTSP- oder WebRTC-Quelle beschreiben, die go2rtc/Frigate als Standard-Kamera-Input konsumieren — keine Sonderintegration nötig, nur ein Adapter, der den Handle in eine go2rtc-Stream-Konfiguration übersetzt.
-- **Scrypted:** gleiche Überlegung über dessen Plugin-Schnittstelle.
-- **Community-Geräteadapter:** Ein zweiter Markenclient bräuchte nur eine neue `Transport`-Implementierung plus eine Registrierung in der `TransportRegistry` — UI und Home-Assistant-Bridge bleiben unverändert, weil beide ausschließlich gegen `dyn Transport` und `CapabilityReport` arbeiten, nie gegen eine konkrete Marke.
+- **go2rtc/Frigate:** `MediaStreamHandle` could describe a locally generated RTSP or WebRTC source that go2rtc/Frigate consume as a standard camera input — no special integration needed, only an adapter that translates the handle into a go2rtc stream configuration.
+- **Scrypted:** the same reasoning via its plugin interface.
+- **Community device adapters:** a second brand client would need only a new `Transport` implementation plus registration in the `TransportRegistry` — UI and Home Assistant bridge remain unchanged because both work exclusively against `dyn Transport` and `CapabilityReport`, never against a specific brand.
 
-## Bewusst nicht jetzt gebaut
+## Deliberately not built now
 
-- Echtes dynamisches Plugin-Laden (`.dll`/`.so` zur Laufzeit) — hohes Sicherheitsrisiko (Ausführung nicht vertrauenswürdigen nativen Codes) für einen Nutzen, der mit der Compile-Zeit-Registry bereits erreicht wird.
-- Eine generische „Tuya-Cloud-Client"-Abstraktion — es gibt noch keinen zweiten Cloud-Anbieter als Vergleichspunkt; das wäre Spekulation statt Verallgemeinerung aus Beobachtung.
+- True dynamic plugin loading (`.dll`/`.so` at runtime) — high security risk (execution of untrusted native code) for a benefit already achieved by the compile-time registry.
+- A generic "Tuya cloud client" abstraction — there is no second cloud provider as a comparison point yet; that would be speculation rather than generalization from observation.

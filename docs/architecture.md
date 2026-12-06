@@ -1,26 +1,28 @@
-# Architektur: Aosu-Desktop-Client (Stand 2026-11-26, nach H1L-Netzwerkbefunden und Cloud-/Tuya-Prüfung)
+# Architecture: Aosu desktop client (as of 2026-11-26, after H1L network findings and cloud/Tuya check)
 
-## Doppeltes Ziel: Aosu-Client und Tuya-Plattform
+[English](architecture.md) · [Deutsch](architecture.de.md)
 
-Jede Design-Entscheidung hier wird gegen zwei Fragen geprüft: (1) Baut das einen funktionierenden Aosu-Client? (2) Könnte dasselbe Stück auch die Grundlage einer breiteren Open-Source-Tuya-Kameraplattform sein? Wo beides mit vertretbarem Mehraufwand möglich ist, wird die generischere Variante gewählt — siehe `docs/ecosystem-integration.md` für die konkreten Konsequenzen (eigenständige `tuya-lan-protocol`-Crate, erweiterbare Transport-Registry statt geschlossenem Enum, geplante Integrationspunkte zu go2rtc/Frigate/Scrypted).
+## Dual goal: Aosu client and Tuya platform
 
-Grundsatz unverändert: Ein Transport gilt erst als „unterstützt", wenn er validiert ist. Jede Schicht unten trennt **belegt** (direkt beobachtet) von **vermutet** (abgeleitet) und **unbekannt**.
+Every design decision here is checked against two questions: (1) Does this build a working Aosu client? (2) Could the same piece also be the basis of a broader open-source Tuya camera platform? Where both are possible with reasonable extra effort, the more generic variant is chosen — see `docs/ecosystem-integration.md` for the concrete consequences (separate `tuya-lan-protocol` crate, extensible transport registry instead of a closed enum, planned integration points to go2rtc/Frigate/Scrypted).
 
-## 1. Desktop-Anwendungsarchitektur
+Principle unchanged: a transport counts as "supported" only once it has been validated. Every layer below separates **confirmed** (directly observed) from **presumed** (derived) and **unknown**.
+
+## 1. Desktop application architecture
 
 ```
 UI (React, TypeScript, Vite, Tailwind, shadcn/ui)
-   |  Tauri-Befehle / Events
-Kern (Rust): Geräte-Modell, Ereignisbus, Konfiguration, Diagnose, Plugin-Registry
+   |  Tauri commands / events
+Core (Rust): device model, event bus, configuration, diagnostics, plugin registry
    |  trait Transport
-Transporte (austauschbar, siehe Abschnitt 3-4)
+Transports (interchangeable, see sections 3-4)
 ```
 
-- **Belegt:** Dies ist die bereits in ADR 0001 festgelegte Zielarchitektur, keine neue Annahme.
-- **Unknown:** keiner, reine Design-Entscheidung.
-- **Heute vollständig baubar:** Projektgerüst (Tauri+Rust+React/TS/Vite/Tailwind), CI mit Lint/Test, Vitest+Playwright, komplette UI (Geräteliste, Geräte-Detail inkl. Medien-Tab, Einstellungen, Ereignis-Feed) gegen eine **Mock-Transport-Implementierung** für Inventar/Ereignisse. Der Medien-Tab hat bewusst **keinen** Mock-Fallback: Streams, Audio und Befehle kommen immer vom aktiven Transport, sonst erscheint eine ehrliche Fehlermeldung.
+- **Confirmed:** this is the target architecture already defined in ADR 0001, not a new assumption.
+- **Unknown:** none, a pure design decision.
+- **Fully buildable today:** project skeleton (Tauri+Rust+React/TS/Vite/Tailwind), CI with lint/test, Vitest+Playwright, complete UI (device list, device detail including media tab, settings, event feed) against a **mock transport implementation** for inventory/events. The media tab deliberately has **no** mock fallback: streams, audio and commands always come from the active transport; otherwise an honest error message appears.
 
-## 2. Abstraktionsschicht: `trait Transport`
+## 2. Abstraction layer: `trait Transport`
 
 ```rust
 trait Transport {
@@ -35,77 +37,77 @@ trait Transport {
 }
 ```
 
-- **Belegt:** Reine Design-Entscheidung, keine externe Abhängigkeit.
-- **Heute baubar:** vollständig, inkl. Unit-Tests gegen Mock-Implementierung.
+- **Confirmed:** pure design decision, no external dependency.
+- **Buildable today:** complete, including unit tests against a mock implementation.
 
-## 3. Geräte-Kommunikationsschicht (lokal: H1L)
-
-| | Status |
-|---|---|
-| H1L erreichbar, TCP 6668 offen (Tuya-Standard-Lokalport) | **Belegt** |
-| RTSP(554)/HTTP(80/443/8080)/MQTT(8883)/8554/8899 geschlossen | **Belegt** |
-| Generisches Tuya-Framing (Magic-Bytes, CRC) wird auf Transportebene angenommen, dann sofort ohne Antwort geschlossen | **Belegt** |
-| Sitzungsbelegung (Livebild aktiv/inaktiv) verändert das Verhalten nicht | **Belegt** |
-| Ursache: Protokoll-/Versions-Mismatch (führende Hypothese) vs. herstellereigene Abwandlung | **Vermutet**, nicht unterscheidbar |
-| Ob Medien-/Statuszugriff je lokal (ohne Cloud) funktioniert | **Unbekannt** |
-| `local_key` auf rechtmäßigem, nicht-destruktivem Weg erhältlich | **Unbekannt**, bisher kein Weg identifiziert |
-
-- **Abhängigkeitsrisiko: hoch** — vollständig blockiert ohne `local_key`.
-- **Heute baubar ohne Schlüssel:** `LocalTransport`-Grundgerüst, das die bereits geschriebene und getestete Frame-Kodierung/-Dekodierung (Magic-Bytes, CRC, generisches Format aus `tools/tuya_fingerprint*.py`) als wiederverwendbares, unit-getestetes Modul produktiviert und sauber `Unsupported`/`Unauthenticated` zurückgibt. Das ist echter, testbarer Fortschritt, ohne das Geheimnis zu benötigen.
-
-## 4. Cloud-Kommunikationsschicht (Glazero-API / Tuya-Medienebene)
+## 3. Device communication layer (local: H1L)
 
 | | Status |
 |---|---|
-| API-Host `api.aosulife.com`, H5-Host `home.aosulife.com` | **Belegt** (App-Strings) |
-| MQTT-TLS:8883, HTTPS:443, UDP-Relay während Livebild, kein LAN-Verkehr | **Belegt** (eigene Messung) |
-| `SignInterceptor` mit statischem Salt für Glazero-API-Signatur existiert | **Belegt** (Code gelesen; Salt und AES-Material werden 2026-11-26 zur Laufzeit aus der nutzerbereitgestellten APK gelesen, nie ins Repo geschrieben) |
-| Login-Antwort enthält `sid`, `uid`, `countryCode`, `tuyaUsername`, `tuyaUid` | **Belegt** (Feldnamen einer eigenen, lesenden Anmeldung; keine Werte gespeichert) |
-| Network-Security-Config ohne Pin-Set, `cleartextTrafficPermitted` nur als Basis | **Belegt** |
-| Programmatischer `ThingCertificatePinner` in der Tuya-SDK-Schicht aktiv genutzt | **Belegt** |
-| Ob die Glazero-Schicht selbst (`api.aosulife.com`) zusätzlich programmatisch gepinnt ist | **Unbekannt**, Experiment dafür vorbereitet, aber (noch) nicht freigegeben/ausgeführt |
-| Medien-Handshake erfordert Tuya-SDK-Sitzungsschlüssel aus OEM-Secret | **Vermutet für den OEM-Pfad** (allgemeines Tuya-Architekturmuster, nicht Aosu-spezifisch verifiziert) |
-| `/v1/event/getImageList` antwortet `errno=0` mit `data.list[].timeInfo`/`eventType`/`uniformType`/`aiVision`/`sn` | **Belegt** (eigene lesende Prüfung 2026-11-26; Testkonto liefert aktuell 0 Zeilen) |
-| Offizielle Tuya-OpenAPI mit eigenem IoT-Projekt und „Link App Account" ist der lizenzrechtlich saubere Medienpfad | **Belegt** (Tuya-Doku 2026-11-26); Adapter implementiert, aber nicht live verifiziert |
+| H1L reachable, TCP 6668 open (standard Tuya local port) | **Confirmed** |
+| RTSP(554)/HTTP(80/443/8080)/MQTT(8883)/8554/8899 closed | **Confirmed** |
+| Generic Tuya framing (magic bytes, CRC) accepted at transport level, then immediately closed without a response | **Confirmed** |
+| Session state (live view active/inactive) does not change the behaviour | **Confirmed** |
+| Cause: protocol/version mismatch (leading hypothesis) vs. manufacturer-specific modification | **Presumed**, not distinguishable |
+| Whether media/status access works locally (without cloud) | **Unknown** |
+| `local_key` obtainable by lawful, non-destructive means | **Unknown**, no path identified so far |
 
-- **Abhängigkeitsrisiko: mittel** — Login, Gerätebestand, Firmware und der Ereignis-Feed sind ohne Pinning-Umgehung real erreichbar. Medien- und Steuerpfade bleiben über die AOSU-API unbelegt; der Tuya-Adapter ist implementiert, aber ohne eigenes IoT-Projekt nicht live geprüft.
-- **Heute real funktionierend (2026-11-26):** `CloudTransport` mit echter Signaturberechnung, Login, Geräteliste, Firmware-Abfrage und normalisiertem Ereignis-Feed; verifiziert mit HTTP 200/`errno=0`, 5 Geräten und 5 Firmware-Versionen. Zugangsdaten, Session-Tokens und APK-Material bleiben ausschließlich im RAM; Bild-URLs, Event-IDs und KI-Payloads werden verworfen. `live`, `talk`, `recordings` und `command` geben weiterhin ehrlich `Unsupported` zurück. Die Tuya-Identitätsfelder der Login-Antwort sind ein belegter, aber nicht freigeschalteter Ansatz für einen OEM-Adapter.
-- **Offizieller Tuya-Adapter (2026-11-26):** `tuya-cloud` in der Registry nutzt nur `client_id`/`client_secret` aus einem eigenen IoT-Projekt, HMAC-SHA256, Token und dokumentierte Endpunkte für Live-HLS, go2rtc-WebRTC, DP-Befehle, PTZ-Payloads und Cloud-Playback. Keine APK-Secrets, keine Geheimnisse auf Platte oder im Log. Live-, Talk-, Aufnahme- und Befehls-UI sind darüber bedienbar, aber erst nach erfolgreicher Live-Prüfung als „unterstützt" zu betrachten. Constraints: go2rtc für Zwei-Wege-Audio, öffentliche HTTPS-Callback-URL für HLS-Schlüssel, PTZ erst nach STOP-Test.
+- **Dependency risk: high** — completely blocked without `local_key`.
+- **Buildable today without a key:** `LocalTransport` skeleton that turns the already written and tested frame encoding/decoding (magic bytes, CRC, generic format from `tools/tuya_fingerprint*.py`) into a reusable, unit-tested module and cleanly returns `Unsupported`/`Unauthenticated`. This is real, testable progress without needing the secret.
 
-## 5. Optionale Home-Assistant-Integrationsschicht
+## 4. Cloud communication layer (Glazero API / Tuya media layer)
 
-- **Belegt:** HA unterstützt Custom-Components mit Config-Flow und Entity-Plattformen (Standardwissen, kein Aosu-spezifisches Risiko).
-- **Belegt:** Keine PTZ-Entität nötig (alle vier Testkameras sind C7S ohne PTZ-Steuerung in der App).
-- **Vermutet:** Push-Benachrichtigungen könnten Ereignis-Entitäten speisen, sobald Inhalt bestätigt ist.
-- **Unbekannt:** Ob Benachrichtigungen je Kamera-Zuordnung enthalten (0 von erwarteten ~1/h in zwei Messfenstern erfasst, Ursache ungeklärt).
-- **Heute baubar:** Vollständiges HA-Custom-Component-Gerüst (`manifest.json`, `config_flow.py` für Konto/optionale H1L-IP, Entity-Plattformen `camera`/`binary_sensor`/`sensor`/`light`), verdrahtet gegen die Mock-Transport-Implementierung — in einer echten HA-Entwicklungsinstanz installierbar und testbar, bevor irgendein echter Transport steht.
+| | Status |
+|---|---|
+| API host `api.aosulife.com`, H5 host `home.aosulife.com` | **Confirmed** (app strings) |
+| MQTT-TLS:8883, HTTPS:443, UDP relay during live view, no LAN traffic | **Confirmed** (own measurement) |
+| `SignInterceptor` with static salt for the Glazero API signature exists | **Confirmed** (code read; as of 2026-11-26 salt and AES material are read at runtime from the user-provided APK, never written into the repo) |
+| Login response contains `sid`, `uid`, `countryCode`, `tuyaUsername`, `tuyaUid` | **Confirmed** (field names from an own read-only login; no values stored) |
+| Network security config without pin set, `cleartextTrafficPermitted` only as a basis | **Confirmed** |
+| Programmatic `ThingCertificatePinner` actively used in the Tuya SDK layer | **Confirmed** |
+| Whether the Glazero layer itself (`api.aosulife.com`) is additionally pinned programmatically | **Unknown**, experiment prepared but (still) not approved/executed |
+| Media handshake requires a Tuya SDK session key from the OEM secret | **Presumed for the OEM path** (general Tuya architecture pattern, not verified specifically for Aosu) |
+| `/v1/event/getImageList` responds `errno=0` with `data.list[].timeInfo`/`eventType`/`uniformType`/`aiVision`/`sn` | **Confirmed** (own read-only check 2026-11-26; test account currently returns 0 rows) |
+| The official Tuya OpenAPI with an own IoT project and "Link App Account" is the legally clean media path | **Confirmed** (Tuya docs 2026-11-26); adapter implemented but not live-verified |
 
-## 6. Plugin-Architektur
+- **Dependency risk: medium** — login, device inventory, firmware and the event feed are really reachable without bypassing pinning. Media and control paths remain unconfirmed via the AOSU API; the Tuya adapter is implemented but not live-checked without an own IoT project.
+- **Really working today (2026-11-26):** `CloudTransport` with real signature calculation, login, device list, firmware query and normalized event feed; verified with HTTP 200/`errno=0`, 5 devices and 5 firmware versions. Credentials, session tokens and APK material stay in RAM only; image URLs, event IDs and AI payloads are discarded. `live`, `talk`, `recordings` and `command` still honestly return `Unsupported`. The Tuya identity fields in the login response are a confirmed but not enabled approach for an OEM adapter.
+- **Official Tuya adapter (2026-11-26):** `tuya-cloud` in the registry uses only `client_id`/`client_secret` from an own IoT project, HMAC-SHA256, tokens and documented endpoints for live HLS, go2rtc WebRTC, DP commands, PTZ payloads and cloud playback. No APK secrets, no secrets on disk or in the log. Live, talk, recording and command UI are operable through it, but are only to be regarded as "supported" after a successful live check. Constraints: go2rtc for two-way audio, public HTTPS callback URL for HLS keys, PTZ only after a successful STOP test.
 
-- Design-Entscheidung, kein externes Abhängigkeitsrisiko: Registrierung weiterer `Transport`-Implementierungen über `TransportRegistry` (u. a. `cloud`, `push-log`, `tuya-cloud`; künftig z. B. eine offizielle Aosu-API, falls je gewährt, oder ein Thingino-basierter lokaler Client für entsprechend geflashte Hardware).
-- **Heute baubar:** Trait-Object-basierte Registry, Konfigurationsauswahl, dokumentierter Erweiterungspunkt. Die UI zeigt nur echte Antworten des aktiven Transports; nicht unterstützte Aktionen erscheinen als Fehler, nicht als simulierte Daten.
+## 5. Optional Home Assistant integration layer
 
-## 7. Logging und Diagnose
+- **Confirmed:** HA supports custom components with config flow and entity platforms (standard knowledge, no Aosu-specific risk).
+- **Confirmed:** no PTZ entity needed (all four test cameras are C7S without PTZ control in the app).
+- **Presumed:** push notifications could feed event entities once the content is confirmed.
+- **Unknown:** whether notifications contain per-camera attribution at all (0 of expected ~1/h captured in two measurement windows, cause unclear).
+- **Buildable today:** complete HA custom component skeleton (`manifest.json`, `config_flow.py` for account/optional H1L IP, entity platforms `camera`/`binary_sensor`/`sensor`/`light`), wired against the mock transport implementation — installable and testable in a real HA development instance before any real transport exists.
 
-- **Heute baubar, hoher Nutzen, kein Risiko:** Strukturiertes Logging (`tracing` in Rust) mit fester Redaktionsregel (nie Zugangsdaten/Token/`local_key` loggen — deckt sich mit `SECURITY.md`). Ein „Diagnose"-Knopf in der UI, der die bereits geprüften, rein passiven Sonden (`tools/lan_probe.py`: Port-Scan, optionales UDP-Lauschen) produktiviert und einen Fähigkeits-Report (`CapabilityReport`) anzeigt.
+## 6. Plugin architecture
 
-## Entwicklungs-Roadmap: was heute ohne Protokoll-Auth baubar ist
+- Design decision, no external dependency risk: registration of further `Transport` implementations via `TransportRegistry` (among others `cloud`, `push-log`, `tuya-cloud`; in future e.g. an official Aosu API if ever granted, or a Thingino-based local client for correspondingly flashed hardware).
+- **Buildable today:** trait-object-based registry, configuration selection, documented extension point. The UI only shows real responses from the active transport; unsupported actions appear as errors, not as simulated data.
 
-**Phase 0 — sofort, keine externe Abhängigkeit:**
-1. Projektgerüst (Tauri/Rust/React/TS/Vite/Tailwind), CI, Vitest+Playwright-Grundgerüst.
-2. `trait Transport` + `CapabilityReport`-Modell, vollständig unit-getestet.
-3. Mock-Transport-Implementierung (Fake-Geräte/-Ereignisse) → komplette, vorführbare UI.
-4. Logging/Diagnose-Modul inkl. Redaktionsregel und „Diagnose"-Knopf (Port-Scan produktiviert).
-5. Plugin-Registry-Grundgerüst.
+## 7. Logging and diagnostics
 
-**Phase 1 — weiterhin ohne Schlüssel/Secret:**
-6. `LocalTransport`-Grundgerüst: TCP-Connect + generische Tuya-Frame-Kodierung/-Dekodierung, unit-getestet gegen das öffentliche Format, sauberer `Unauthenticated`-Rückgabewert.
-7. `CloudTransport`-Grundgerüst: echte Hostnamen, Datentypen nach beobachteten Feldern, sauberer `CredentialsRequired`-Rückgabewert.
-8. HA-Custom-Component-Gerüst, verdrahtet gegen Mock-Transport, in Entwicklungsinstanz installierbar.
-9. Push-Benachrichtigungs-Brücke (Weg A) als eigenständiges, unabhängig lauffähiges Modul.
+- **Buildable today, high value, no risk:** structured logging (`tracing` in Rust) with a fixed redaction rule (never log credentials/tokens/`local_key` — consistent with `SECURITY.md`). A "diagnostics" button in the UI that productizes the already checked, purely passive probes (`tools/lan_probe.py`: port scan, optional UDP listening) and displays a capability report (`CapabilityReport`).
 
-**Phase 2 — abhängig von externen Entscheidungen, nicht mir allein überlassen:**
-10. Echte `LocalTransport`-Authentifizierung — blockiert durch fehlenden `local_key`-Beschaffungsweg.
-11. ~~Echte `CloudTransport`-Authentifizierung — blockiert durch offenes Pinning-Experiment.~~ **Erledigt 2026-11-26:** Login, Geräteliste, Firmware und Ereignis-Feed laufen live ohne Pinning-Umgehung; nur APK-Material zur Laufzeit, keine Geheimnisse auf Platte.
+## Development roadmap: what is buildable today without protocol auth
 
-Phase 0 und 1 sind vollständig umgesetzt und liefern eine lauffähige, testbare, vorführbare Anwendung. Phase 2 ist nicht mehr vollständig blockiert: Inventar/Ereignisse sind echt, Medien/Befehle benötigen entweder den noch nicht live verifizierten offiziellen Tuya-Adapter oder eine ausdrückliche Nutzerentscheidung zum OEM-Pfad.
+**Phase 0 — immediately, no external dependency:**
+1. Project skeleton (Tauri/Rust/React/TS/Vite/Tailwind), CI, Vitest+Playwright skeleton.
+2. `trait Transport` + `CapabilityReport` model, fully unit-tested.
+3. Mock transport implementation (fake devices/events) → complete, demonstrable UI.
+4. Logging/diagnostics module including redaction rule and "diagnostics" button (port scan productized).
+5. Plugin registry skeleton.
+
+**Phase 1 — still without key/secret:**
+6. `LocalTransport` skeleton: TCP connect + generic Tuya frame encoding/decoding, unit-tested against the public format, clean `Unauthenticated` return value.
+7. `CloudTransport` skeleton: real hostnames, data types according to observed fields, clean `CredentialsRequired` return value.
+8. HA custom component skeleton, wired against the mock transport, installable in a development instance.
+9. Push notification bridge (path A) as a standalone module that can run independently.
+
+**Phase 2 — dependent on external decisions, not up to me alone:**
+10. Real `LocalTransport` authentication — blocked by the lack of a way to obtain `local_key`.
+11. ~~Real `CloudTransport` authentication — blocked by the open pinning experiment.~~ **Done 2026-11-26:** login, device list, firmware and event feed run live without bypassing pinning; APK material at runtime only, no secrets on disk.
+
+Phases 0 and 1 are fully implemented and deliver a runnable, testable, demonstrable application. Phase 2 is no longer completely blocked: inventory/events are real; media/commands need either the not-yet-live-verified official Tuya adapter or an explicit user decision on the OEM path.

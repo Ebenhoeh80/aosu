@@ -1,45 +1,47 @@
-# APK-Befunde (statische Analyse) – com.glazero.android 5.11.20
+# APK findings (static analysis) – com.glazero.android 5.11.20
 
-Methode: Entpacken mit REA 6.10.1, Dekompilierung mit JADX 1.5.7 (JDK 21): 43.336 Quelldateien, 264 Methoden mit Dekompilierfehlern. Nur statisch, keine Ausführung, keine Schlüsselextraktion.
+[English](apk-findings.md) · [Deutsch](apk-findings.de.md)
 
-## Belegt
+Method: unpacked with REA 6.10.1, decompiled with JADX 1.5.7 (JDK 21): 43,336 source files, 264 methods with decompilation errors. Static only, no execution, no key extraction.
 
-- **Plattform:** Tuya-SDK unter dem Namespace `com.thingclips` (ca. 13.770 Quelldateien referenzieren ihn). Native Bibliotheken: `libThingCameraSDK`, `libThingP2PSDK`, `libthing_security`, `libThingSmartLink`. Das Tuya-Smart-Plugin-System (`thing_uni_plugins`, Tangram-Module) ist enthalten.
-- **Eigene Cloud-Domain statt öffentlicher Tuya-Domains:** `AppChannel` (`com.glazero.biz.channel`) liefert `api.aosulife.com` (API), `home.aosulife.com` (H5), `aosulife.com` (Kanal-Host). Kanal-ID `aosu`, PID `glazero`, App-Kürzel `AS`. Öffentliche Tuya-Hosts (`tuyaeu.com` usw.) kommen im Code nicht als Klartext vor.
-- **Regionale Ressourcen-Hosts:** `down-us.aosulife.com`, `down-eu.aosulife.com`, `down-cn.aosulife.com.cn` (Pfad `/app/res/<hash>`).
-- **Weitere Dienste:** Firebase (`glazero-app-default-rtdb`), Getui-Push, Agora RTC/RTM, Sentry/Crashlytics, App Link `ulink.aosulife.com`.
-- **Gerätearchitektur:** Neben WLAN-Kameras gibt es die Basisstation **aosuBase** (auch „aosuCortex"). Aufnahmen werden dort gespeichert, Kameras koppeln sich an sie. Kopplung per AP-Hotspot `AosuLife-XXXX`.
+## Confirmed
 
-## Folgerungen (noch Hypothesen)
+- **Platform:** Tuya SDK under the namespace `com.thingclips` (approx. 13,770 source files reference it). Native libraries: `libThingCameraSDK`, `libThingP2PSDK`, `libthing_security`, `libThingSmartLink`. The Tuya smart plugin system (`thing_uni_plugins`, Tangram modules) is included.
+- **Own cloud domain instead of public Tuya domains:** `AppChannel` (`com.glazero.biz.channel`) supplies `api.aosulife.com` (API), `home.aosulife.com` (H5), `aosulife.com` (channel host). Channel ID `aosu`, PID `glazero`, app abbreviation `AS`. Public Tuya hosts (`tuyaeu.com` etc.) do not occur in the code as plain text.
+- **Regional resource hosts:** `down-us.aosulife.com`, `down-eu.aosulife.com`, `down-cn.aosulife.com.cn` (path `/app/res/<hash>`).
+- **Further services:** Firebase (`glazero-app-default-rtdb`), Getui push, Agora RTC/RTM, Sentry/Crashlytics, app link `ulink.aosulife.com`.
+- **Device architecture:** In addition to Wi-Fi cameras there is the base station **aosuBase** (also "aosuCortex"). Recordings are stored there, cameras pair with it. Pairing via AP hotspot `AosuLife-XXXX`.
 
-- Aosu läuft vermutlich in einer **privaten Tuya-Cloud-Instanz von Glazero**. Der öffentliche Tuya-Weg (Smart Life, Tuya-IoT-Projekt, go2rtc Smart API) funktioniert dann sehr wahrscheinlich **nicht**. Das bestätigt der Livetest an einer echten Kamera.
-- Ein Client müsste die Glazero-API (`api.aosulife.com`) mit den App-Zugangsdaten ansprechen. Deren Schlüssel liegen in `libglazero-security` bzw. `libthing_security`. Eine Extraktion ist **nicht freigegeben** und wird nicht ohne ausdrückliche Entscheidung des Nutzers versucht.
+## Conclusions (still hypotheses)
 
-## Beobachtung am Gerät (passiv, 2026-11-21)
+- Aosu probably runs in a **private Tuya cloud instance from Glazero**. The public Tuya path (Smart Life, Tuya IoT project, go2rtc Smart API) then very likely does **not** work. This is confirmed by the live test with a real camera.
+- A client would have to access the Glazero API (`api.aosulife.com`) with the app credentials. Their keys are in `libglazero-security` or `libthing_security`. Extraction is **not authorized** and will not be attempted without an explicit decision by the user.
 
-Testgerät: Samsung SM-S901B, Android 16, App 5.11.20 (identisch mit der XAPK), angemeldet, 5 Geräte, Heim-LAN 192.168.10.0/24.
-- Etablierte TCP-Verbindungen der App (UID 10319) gehen ausschließlich ins **IPv6-Internet**: `:443` (HTTPS) und **`:8883` (MQTT über TLS)**. Mindestens ein Ziel liegt im Bereich `2a05:d014::/..`, der nach meiner Einschätzung AWS eu-central-1 zugeordnet ist (nicht verifiziert).
-- Im Leerlauf (Startseite, kein Livebild) keine Verbindung ins LAN. Die ARP-Tabelle des Telefons zeigt nur das Gateway.
-- Folgerung (Hypothese): Steuerung und Ereignisse laufen über Cloud-MQTT. Ob das Livebild per P2P direkt zur Kamera oder über die Cloud läuft, zeigt erst eine Beobachtung während einer Livebild-Sitzung.
+## Device observation (passive, 2026-11-21)
 
-### Livebild-Messung (Solarkamera, Tab „Live")
+Test device: Samsung SM-S901B, Android 16, app 5.11.20 (identical to the XAPK), logged in, 5 devices, home LAN 192.168.10.0/24.
+- Established TCP connections of the app (UID 10319) go exclusively to the **IPv6 internet**: `:443` (HTTPS) and **`:8883` (MQTT over TLS)**. At least one destination is in the range `2a05:d014::/..`, which in my assessment is AWS eu-central-1 (not verified).
+- When idle (home screen, no live view), there is no connection to the LAN. The phone's ARP table shows only the gateway.
+- Conclusion (hypothesis): control and events run via cloud MQTT. Whether live view goes directly to the camera via P2P or through the cloud is only revealed by an observation during a live view session.
 
-- Kameras hängen hinter der Basisstation **H1L** und haben keine eigene LAN-IP. Die App hat Kamera/H1L im Test **nicht im LAN** kontaktiert: keine TCP/UDP-Verbindung zu 192.168.* während des Streams, obwohl das Telefon im selben WLAN war.
-- Während des Livebilds blieben HTTPS (443), MQTT-TLS (8883) und ein langlebiger UDP-Socket nach `2600:1901::` (nach meiner Einschätzung Google-Cloud-Adressraum, nicht verifiziert) bestehen. Dazu kommt ein TCP-Ziel `57.131.x.x:1443`. Das Livebild läuft damit sehr wahrscheinlich über Cloud-/Relay-Infrastruktur und nicht lokal.
-- Die App hält lokal UDP-Sockets auf **6666 und 6667**. Das entspricht den bekannten Tuya-LAN-Discovery-Ports (Broadcast). Ob die H1L darauf antwortet, ist offen und mit passivem Mitlauschen im LAN prüfbar.
-- App-UI: Der Tab „Ereignisse" bietet **Cloud / Lokal**. „Lokal" spielt Aufnahmen von der Basisstation ab. Die Live-Ansicht hat Beleuchtung, Stimmwechsel, Gegensprechen und zwei Warn-Aktionen (nicht ausgelöst).
-- Hinweis zum Test: Ein erster Tap traf versehentlich eine Black-Friday-Kachel und öffnete kurz die Shopseite im Browser. Dort wurde nichts bestätigt, und die App wurde per Zurück-Taste wiederhergestellt.
+### Live view measurement (solar camera, "Live" tab)
 
-### Push-Benachrichtigungen (passiv, 2026-11-22, mit echtem Inhalt)
+- Cameras are behind the base station **H1L** and have no own LAN IP. In the test, the app **did not** contact the camera/H1L on the LAN: no TCP/UDP connection to 192.168.* during the stream, even though the phone was on the same Wi-Fi.
+- During live view, HTTPS (443), MQTT-TLS (8883) and a long-lived UDP socket to `2600:1901::` (in my assessment Google Cloud address space, not verified) remained active. In addition there was a TCP destination `57.131.x.x:1443`. Live view therefore very likely runs via cloud/relay infrastructure and not locally.
+- The app keeps local UDP sockets open on **6666 and 6667**. These correspond to the known Tuya LAN discovery ports (broadcast). Whether the H1L responds to them is open and can be checked by passive listening on the LAN.
+- App UI: the "Ereignisse" tab offers **Cloud / Local**. "Local" plays back recordings from the base station. The live view has lighting, voice change, two-way talk and two warning actions (not triggered).
+- Test note: A first tap accidentally hit a Black Friday tile and briefly opened the shop page in the browser. Nothing was confirmed there, and the app was restored with the back button.
 
-Nach zwei früheren Messfenstern ohne jede erfasste Benachrichtigung (~85 Min., siehe ADR 0002) kam am 22.11. eine reale Bewegungsmeldung an. Direkt über `adb shell dumpsys notification --noredact` ausgelesen:
+### Push notifications (passive, 2026-11-22, with real content)
 
-- **Belegt:** Die Meldung auf Kanal `event.v2` enthält den **Kameranamen im Klartext** im `android.text`-Feld (Format: „Ereignis vor <Kameraname> entdeckt"), kein Titel (`android.title` ist buchstäblich `null`). Damit ist die zuvor offene Frage „kann Weg A (Push-Benachrichtigungen) Kameras unterscheiden?" **positiv beantwortet**.
-- **Praxis-Besonderheiten des Rohformats** (jetzt in `tools/notification_bridge.py` korrigiert, Tests in `tests/test_notification_bridge.py`): Auf diesem Gerät steht der gesamte `NotificationRecord`-Header inkl. `key=...` in **einer Zeile**, gefolgt von einer eingebetteten `: Notification(...)`-Beschreibung — ein naives `key=([^\r\n]+)` fängt versehentlich diesen ganzen Rest mit ein. Zudem erscheint `String (...)`-gewickelter Text mit einer schließenden Klammer, die ohne Sonderbehandlung im geparsten Text hängen bleibt.
-- **Weiterhin unbekannt:** Ob auch die stillen Kanäle (`silence.v2`, `lowpower.v2`, `dismantle.v2`, `call.v2`) denselben Kameranamen im Text tragen, da bisher nur `event.v2` real beobachtet wurde.
+After two earlier measurement windows without any captured notification (~85 min., see ADR 0002), a real motion notification arrived on 22.11. Read directly via `adb shell dumpsys notification --noredact`:
 
-## Nicht geprüft / offen
+- **Confirmed:** the notification on channel `event.v2` contains the **camera name in plain text** in the `android.text` field (format: "Ereignis vor <Kameraname> entdeckt"), no title (`android.title` is literally `null`). Thus the previously open question "can path A (push notifications) distinguish cameras?" is **answered positively**.
+- **Practical peculiarities of the raw format** (now corrected in `tools/notification_bridge.py`, tests in `tests/test_notification_bridge.py`): on this device, the entire `NotificationRecord` header including `key=...` is on **one line**, followed by an embedded `: Notification(...)` description — a naive `key=([^\r\n]+)` accidentally captures this whole remainder. In addition, `String (...)`-wrapped text appears with a closing parenthesis that remains in the parsed text without special handling.
+- **Still unknown:** whether the silent channels (`silence.v2`, `lowpower.v2`, `dismantle.v2`, `call.v2`) also carry the same camera name in the text, since so far only `event.v2` has been observed for real.
 
-- Login-Ablauf, Endpunktliste und Signaturverfahren (Klassen mit `com.glazero.*`, Retrofit-Interfaces).
-- Ob Kameras/aosuBase lokale Ports oder RTSP/ONVIF anbieten (nur am Gerät im LAN prüfbar).
-- Tatsächlicher Netzwerkverkehr (braucht Gerät, passive Beobachtung).
+## Not checked / open
+
+- Login flow, endpoint list and signature procedure (classes with `com.glazero.*`, Retrofit interfaces).
+- Whether cameras/aosuBase offer local ports or RTSP/ONVIF (only checkable with a device on the LAN).
+- Actual network traffic (needs a device, passive observation).

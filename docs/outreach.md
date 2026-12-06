@@ -1,33 +1,35 @@
-# Entwürfe: Anfragen an Aosu/Glazero
+# Drafts: requests to Aosu/Glazero
 
-Von Ihnen zu senden (Support-Formular von aosulife.com bzw. Datenschutzkontakt). Nicht automatisch versendet.
+[English](outreach.md) · [Deutsch](outreach.de.md)
 
-## 1. Integrationsanfrage
+To be sent by you (support form of aosulife.com or the privacy contact). Not sent automatically.
 
-Betreff: Anfrage zu einer API / lokalen Schnittstelle für Heimautomatisierung
+## 1. Integration request
 
-> Guten Tag,
-> ich nutze Aosu-Kameras mit der Basisstation H1L und möchte Bewegungsereignisse und das Livebild in meiner eigenen Heimautomatisierung (Home Assistant) nutzen. In Ihrer Community steht, dass die Kameras kein ONVIF/RTSP unterstützen und nur Alexa und Google Assistant offiziell angebunden sind.
-> 1. Gibt es eine dokumentierte API oder ein Entwicklerprogramm für Privatnutzer?
-> 2. Bietet die H1L eine lokale Schnittstelle (z. B. RTSP, ONVIF, HTTP-API)? Falls ja, wie wird sie aktiviert?
-> 3. Ist eine Integration für Home Assistant geplant?
-> Vielen Dank für Ihre Antwort.
+Subject: Request for an API / local interface for home automation
 
-## 2. DSGVO-Auskunft und Datenübertragbarkeit (Art. 15 und 20 DSGVO)
+> Dear Sir or Madam,
+> I use Aosu cameras with the H1L base station and would like to use motion events and the live view in my own home automation (Home Assistant). Your community states that the cameras do not support ONVIF/RTSP and that only Alexa and Google Assistant are officially integrated.
+> 1. Is there a documented API or a developer program for private users?
+> 2. Does the H1L offer a local interface (e.g. RTSP, ONVIF, HTTP API)? If so, how is it activated?
+> 3. Is an integration for Home Assistant planned?
+> Thank you for your reply.
 
-Betreff: Auskunft und Herausgabe meiner Daten
+## 2. GDPR access and data portability (Art. 15 and 20 GDPR)
 
-> Hiermit beantrage ich nach Art. 15 DSGVO Auskunft über die zu meinem Konto gespeicherten personenbezogenen Daten und nach Art. 20 DSGVO die Herausgabe der von mir bereitgestellten Daten (Gerätelisten, Ereignisse, Aufnahmen und Einstellungen) in einem strukturierten, gängigen und maschinenlesbaren Format. Bitte teilen Sie mir auch mit, welche Empfänger und Verarbeitungsorte (insbesondere außerhalb der EU) betroffen sind. Kontoadresse: [Ihre Konto-E-Mail]. Die Frist beträgt einen Monat.
+Subject: Access to and provision of my data
 
-## 3. Anfrage an den Autor von smart-aosu-cloud (GitHub-Issue, englisch oder französisch)
+> I hereby request, under Art. 15 GDPR, access to the personal data stored about my account and, under Art. 20 GDPR, the provision of the data I supplied (device lists, events, recordings and settings) in a structured, common and machine-readable format. Please also inform me which recipients and processing locations (in particular outside the EU) are involved. Account address: [Your account email]. The deadline is one month.
 
-Nicht gepostet. Von Ihnen oder nach Ihrer ausdrücklichen Freigabe.
+## 3. Request to the author of smart-aosu-cloud (GitHub issue, English or French)
 
-Titel: External tester available: C7S cameras behind H1L (HA 2026.x)
+Not posted. By you or only after your explicit approval.
+
+Title: External tester available: C7S cameras behind H1L (HA 2026.x)
 
 > Hello, and thank you for smart-aosu-cloud. I run an Aosu H1L base station with C7S cameras (private, non-commercial use) and would like to be an external tester.
 > 1. The setup requires "Aosu_5.10.12_21839.apks.apk" and "Aosu_5.10.12_OEM_resources.zip". How should testers obtain these lawfully? Is there a documented way to produce them from the official 5.10.12 release?
 > 2. Do you expect C7S cameras behind an H1L to work like the validated C5L/C9C3CA11, or is a different path needed?
 > 3. I would send redacted test feedback (no APKs, tokens, IPs, serials). Would you consider a more permissive license (e.g. MIT) for contributions, or a contributor agreement, so that fixes can be shared back?
 
-Hinweis: Das ist eine Standardanfrage, keine Rechtsberatung. Fügen Sie keine Passwörter bei.
+Note: this is a standard request, not legal advice. Do not include passwords.
